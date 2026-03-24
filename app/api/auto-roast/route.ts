@@ -65,17 +65,13 @@ export async function POST(req: NextRequest) {
     );
 
     if (userId) {
+      // Inserting into roast_history automatically fires the notify_on_roast
+      // trigger, which creates the notification — no manual insert needed.
       await supabase.from("roast_history").insert({
         user_id: userId,
         roast_text: roastText,
         tone_mode: "MOTIVATIONAL",
         total_spend: total,
-      });
-
-      await supabase.from("notifications").insert({
-        user_id: userId,
-        message: "🔥 Auto-roast ready! " + roastText.slice(0, 80) + "...",
-        type: "auto_roast",
       });
     }
 

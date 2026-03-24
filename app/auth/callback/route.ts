@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import type { ResponseCookie } from "next/dist/compiled/@edge-runtime/cookies";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
@@ -13,17 +14,24 @@ export async function GET(request: NextRequest) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       {
         cookies: {
-          get(name: string) { return cookieStore.get(name)?.value; },
-          set(name: string, value: string, options: Record<string, unknown>) {
+          get(name: string) {
+            return cookieStore.get(name)?.value;
+          },
+          set(name: string, value: string, options: Partial<ResponseCookie>) {
             cookieStore.set({ name, value, ...options });
           },
-          remove(name: string, options: Record<string, unknown>) {
+          remove(name: string, options: Partial<ResponseCookie>) {
             cookieStore.set({ name, value: "", ...options });
           },
         },
       }
     );
-    await supabase.auth.exchangeCodeForSession(code);
+
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) {
+      console.error("[auth/callback] session exchange failed:", error.message);
+      return NextResponse.redirect(`${origin}/?error=auth_failed`);
+    }
   }
 
   return NextResponse.redirect(`${origin}/`);

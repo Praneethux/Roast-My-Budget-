@@ -19,6 +19,7 @@ export interface RoastInput {
   weekly_trend: "up" | "down" | "flat";
   notes_summary: string;
   tone_mode: ToneMode;
+  currency?: string;
 }
 
 export interface RoastRecord {
