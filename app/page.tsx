@@ -14,9 +14,6 @@ import GamesHub from "@/components/GamesHub";
 import AICoach from "@/components/AICoach";
 import SpendingChart from "@/components/SpendingChart";
 import FriendChallenge from "@/components/FriendChallenge";
-import GmailScanner from "@/components/GmailScanner";
-import NotificationPermission from "@/components/NotificationPermission";
-import AutoRoastBanner from "@/components/AutoRoastBanner";
 import type { User } from "@supabase/supabase-js";
 
 const TABS = [
@@ -60,7 +57,6 @@ export default function Home() {
   const [roastCount, setRoastCount] = useState(0);
   const [activeTab, setActiveTab] = useState<Tab>("roast");
   const [showShare, setShowShare] = useState(false);
-  const [autoRoast, setAutoRoast] = useState("");
   const [installPrompt, setInstallPrompt] = useState<Event | null>(null);
   const supabase = createClient();
 
@@ -130,8 +126,10 @@ export default function Home() {
           <form onSubmit={handleAuth} className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
             <h2 className="font-bold text-white">{authMode === "login" ? "Welcome back 👋" : "Join the roast 🔥"}</h2>
             <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" required
+              autoComplete="email" inputMode="email"
               className="w-full bg-zinc-900 border border-zinc-700 text-white rounded-xl px-4 py-3 text-sm outline-none transition-[border-color,box-shadow] duration-200 ease-expo-out focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20" />
             <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" required
+              autoComplete={authMode === "login" ? "current-password" : "new-password"}
               className="w-full bg-zinc-900 border border-zinc-700 text-white rounded-xl px-4 py-3 text-sm outline-none transition-[border-color,box-shadow] duration-200 ease-expo-out focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20" />
             {authError && <p className="text-red-400 text-xs bg-red-950/50 rounded-lg px-3 py-2">{authError}</p>}
             <button
@@ -162,7 +160,7 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-white pb-24">
+    <main className="min-h-screen bg-zinc-950 text-white pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]">
       <div className="max-w-2xl mx-auto px-4 pt-6 pb-4 space-y-5">
 
         <div className="flex items-center justify-between">

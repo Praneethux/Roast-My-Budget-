@@ -19,7 +19,7 @@ export default function TransactionForm({ onAdd, currency = "USD" }: Props) {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!amount || isNaN(Number(amount))) return;
+    if (!amount || isNaN(Number(amount)) || Number(amount) <= 0) return;
     onAdd({
       id: crypto.randomUUID(),
       category,

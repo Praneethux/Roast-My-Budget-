@@ -119,7 +119,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-12 w-80 bg-zinc-900 border border-zinc-700 rounded-2xl shadow-xl z-50 overflow-hidden animate-slide-up origin-top-right">
+        <div className="absolute right-0 top-12 w-80 max-w-[calc(100vw-1rem)] bg-zinc-900 border border-zinc-700 rounded-2xl shadow-xl z-50 overflow-hidden animate-slide-up origin-top-right">
           <div className="px-4 py-3 border-b border-zinc-800 font-bold text-white text-sm">
             Notifications
           </div>
