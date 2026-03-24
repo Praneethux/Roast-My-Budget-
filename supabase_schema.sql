@@ -73,7 +73,7 @@ begin
   insert into notifications (user_id, message, type)
   values (
     NEW.user_id,
-    '🔥 New roast generated! Total spend: $' || NEW.total_spend,
+    '🔥 Roast ready! ' || left(NEW.roast_text, 80) || '...',
     'roast'
   );
   return NEW;

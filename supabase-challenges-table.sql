@@ -11,7 +11,24 @@ create table if not exists challenges (
   created_at timestamptz default now()
 );
 alter table challenges enable row level security;
-create policy "Anyone can read challenges" on challenges for select using (true);
-create policy "Users manage own challenges" on challenges for all
-  using (auth.uid() = creator_id or auth.uid() = challenger_id)
-  with check (auth.uid() = creator_id or auth.uid() = challenger_id);
+
+-- Anyone can read challenges (needed for sharing links)
+create policy "Anyone can read challenges"
+  on challenges for select using (true);
+
+-- Creator can insert their own challenge
+create policy "Creators can insert challenges"
+  on challenges for insert
+  with check (auth.uid() = creator_id);
+
+-- Creator can update their own challenge
+create policy "Creators can update their challenges"
+  on challenges for update
+  using (auth.uid() = creator_id);
+
+-- Any authenticated user can accept a pending challenge
+-- (challenger_id is NULL until they accept, so we allow update on status='pending')
+create policy "Challengers can accept pending challenges"
+  on challenges for update
+  using (status = 'pending' and auth.uid() != creator_id)
+  with check (auth.uid() = challenger_id);
