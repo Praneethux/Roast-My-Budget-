@@ -4,9 +4,20 @@
 
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
 
+/* ── Design tokens ── */
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --color-surface: #141414;
+  --color-surface-2: #1c1c1c;
+  --color-border: rgba(255, 255, 255, 0.06);
+  --color-border-strong: rgba(255, 255, 255, 0.12);
+  --color-accent: #f97316;
+}
+
 body {
   font-family: "Inter", system-ui, sans-serif;
-  background-color: #09090b;
+  background-color: #0a0a0a;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   -webkit-font-smoothing: antialiased;
@@ -15,53 +26,113 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-:root {
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 .safe-area-pb {
   padding-bottom: env(safe-area-inset-bottom, 8px);
 }
 
-/* Smooth scrolling */
-* {
-  scroll-behavior: smooth;
+/* ── Scrollbar ── */
+* { scroll-behavior: smooth; }
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 99px; }
+
+/* ── Skeleton shimmer ── */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #1c1c1c 25%, #2a2a2a 50%, #1c1c1c 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: 12px;
+}
+.skeleton-text {
+  height: 12px;
+  border-radius: 6px;
 }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 3px;
+/* ── Memory card 3-D flip ── */
+.card-scene {
+  perspective: 900px;
+  perspective-origin: 50% 50%;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #3f3f46;
-  border-radius: 99px;
-}
-
-/* Memory card flip */
 .card-inner {
-  transition: transform 0.3s;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
   transform-style: preserve-3d;
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 .card-flipped .card-inner {
   transform: rotateY(180deg);
 }
-.card-front {
-  backface-visibility: hidden;
-}
+.card-front,
 .card-back {
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+.card-back {
   transform: rotateY(180deg);
 }
 
-/* Respect reduced motion */
+/* ── Splash screen ── */
+@keyframes splashLogoIn {
+  0%   { opacity: 0; transform: scale(0.8) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes splashDotsIn {
+  0%   { opacity: 0; }
+  60%  { opacity: 1; }
+}
+.splash-logo  { animation: splashLogoIn  0.6s var(--ease-out-expo) 0.1s both; }
+.splash-dots  { animation: splashDotsIn  0.4s ease 0.7s both; }
+
+/* ── Tab micro-bounce ── */
+@keyframes tabBounce {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.25) translateY(-2px); }
+  65%  { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.tab-bounce {
+  animation: tabBounce 0.32s var(--ease-out-expo);
+}
+
+/* ── Premium card glow on hover ── */
+.card-hover-glow {
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.card-hover-glow:hover {
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.25), 0 8px 32px rgba(249, 115, 22, 0.08);
+}
+
+/* ── Pulse glow for Roast Me button ── */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(249,115,22,0); }
+  50%       { box-shadow: 0 0 20px 4px rgba(249,115,22,0.35); }
+}
+.animate-pulse-glow { animation: pulseGlow 2.5s ease-in-out infinite; }
+
+/* ── Shared entrance animations ── */
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+
+.animate-fade-in  { animation: fadeIn  0.3s ease both; }
+.animate-slide-up { animation: slideUp 0.35s var(--ease-out-expo) both; }
+.animate-scale-in { animation: scaleIn 0.3s var(--ease-out-expo) both; }
+
+/* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

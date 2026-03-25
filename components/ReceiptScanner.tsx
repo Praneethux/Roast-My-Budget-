@@ -17,7 +17,7 @@ export default function ReceiptScanner({ onExtracted }: Props) {
     setScanning(true);
     setError("");
 
-    const base64 = await new Promise<string>((res) => {
+    const base64 = await new Promise<string>(res => {
       const reader = new FileReader();
       reader.onload = () => res((reader.result as string).split(",")[1]);
       reader.readAsDataURL(file);
@@ -32,11 +32,9 @@ export default function ReceiptScanner({ onExtracted }: Props) {
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
-      if (data.amount) {
-        onExtracted(data.amount, data.category || "Other", data.note || "");
-      }
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Could not read receipt");
+      if (data.amount) onExtracted(data.amount, data.category || "Other", data.note || "");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not read receipt");
     } finally {
       setScanning(false);
     }
@@ -44,17 +42,10 @@ export default function ReceiptScanner({ onExtracted }: Props) {
 
   return (
     <div className="space-y-2">
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        onChange={handleFile}
-        className="hidden"
-      />
+      <input ref={inputRef} type="file" accept="image/*" capture="environment" onChange={handleFile} className="hidden" />
 
       {preview && (
-        <div className="relative rounded-2xl overflow-hidden border border-zinc-700">
+        <div className="relative rounded-xl overflow-hidden border border-white/[0.08]">
           <img src={preview} alt="Receipt" className="w-full max-h-36 object-cover" />
           {scanning && (
             <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-2">
@@ -66,7 +57,7 @@ export default function ReceiptScanner({ onExtracted }: Props) {
       )}
 
       {error && (
-        <p className="text-red-400 text-xs bg-red-950/40 border border-red-800 rounded-xl px-3 py-2">
+        <p className="text-red-400 text-xs bg-red-950/40 border border-red-800/50 rounded-xl px-3 py-2">
           ⚠️ {error}
         </p>
       )}
@@ -75,12 +66,23 @@ export default function ReceiptScanner({ onExtracted }: Props) {
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={scanning}
-        className="w-full flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700
-          border border-zinc-700 hover:border-orange-500/50 disabled:opacity-50
-          text-zinc-300 hover:text-white font-medium py-3 rounded-2xl
-          transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer min-h-[48px]">
-        <span className="text-lg">{scanning ? "⏳" : "📷"}</span>
+        className="w-full flex items-center justify-center gap-2.5 bg-[#1c1c1c] hover:bg-[#242424] border border-white/[0.08] hover:border-orange-500/40 disabled:opacity-50 text-zinc-400 hover:text-white font-medium py-3 rounded-xl transition-all duration-200 hover:scale-[1.01] active:scale-[0.98] cursor-pointer min-h-[48px]"
+      >
+        {scanning ? (
+          <svg className="w-5 h-5 animate-spin text-orange-400" fill="none" viewBox="0 0 24 24">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+          </svg>
+        ) : (
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        )}
         <span className="text-sm">{scanning ? "Scanning receipt..." : "Scan Receipt"}</span>
+        {!scanning && (
+          <span className="ml-auto text-[10px] bg-zinc-700 text-zinc-400 px-2 py-0.5 rounded-full">AI</span>
+        )}
       </button>
     </div>
   );
