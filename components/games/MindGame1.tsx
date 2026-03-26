@@ -159,7 +159,7 @@ export default function MindGame1({ onClose }: Props) {
   if (phase === "intro") {
     return (
       <div className="space-y-5">
-        <div className="bg-[#141414] border border-zinc-800 rounded-2xl p-6 text-center space-y-4">
+        <div className="bg-zinc-900 border border-zinc-700 rounded-2xl p-6 text-center space-y-4">
           <div className="text-5xl">💸</div>
           <div>
             <h3 className="text-white font-black text-xl">Spend or Save?</h3>
@@ -199,7 +199,7 @@ export default function MindGame1({ onClose }: Props) {
 
     return (
       <div className="space-y-4">
-        <div className="bg-[#141414] border border-zinc-800 rounded-2xl p-6 text-center space-y-3">
+        <div className="bg-zinc-900 border border-zinc-700 rounded-2xl p-6 text-center space-y-3">
           <div className="text-4xl">{financialIQ > 80 ? "🏆" : financialIQ > 50 ? "👍" : "💡"}</div>
           <div>
             <p className="text-3xl font-black text-white">{financialIQ}<span className="text-zinc-500 text-lg">/100</span></p>
@@ -218,7 +218,7 @@ export default function MindGame1({ onClose }: Props) {
         </div>
 
         {wrongAnswers.length > 0 && (
-          <div className="bg-[#141414] border border-zinc-800 rounded-2xl p-4 space-y-2">
+          <div className="bg-zinc-900 border border-zinc-700 rounded-2xl p-4 space-y-2">
             <p className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3">Review mistakes</p>
             {wrongAnswers.map((wa, i) => (
               <div key={i} className="flex items-center gap-3 py-1.5 border-b border-zinc-800/60 last:border-0">
