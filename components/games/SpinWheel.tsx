@@ -7,8 +7,8 @@ const CHALLENGES = [
   { text: "Cook at home all week", emoji: "🍳", reward: 50, color: "#ec4899", days: 7 },
   { text: "No online shopping today", emoji: "🛍️", reward: 30, color: "#8b5cf6", days: 1 },
   { text: "Walk instead of Uber", emoji: "🚶", reward: 20, color: "#06b6d4", days: 3 },
-  { text: "Cancel 1 subscription", emoji: "📱", reward: 10, color: "#22c55e", days: 30 },
-  { text: "Pack lunch 5 days", emoji: "🥪", reward: 40, color: "#eab308", days: 5 },
+  { text: "Cancel 1 subscription", emoji: "📱", reward: 10, color: "#10b981", days: 30 },
+  { text: "Pack lunch 5 days", emoji: "🥪", reward: 40, color: "#f59e0b", days: 5 },
   { text: "No alcohol this weekend", emoji: "🍺", reward: 35, color: "#ef4444", days: 2 },
   { text: "Free entertainment only", emoji: "🎬", reward: 25, color: "#a855f7", days: 7 },
 ];
@@ -29,6 +29,7 @@ export default function SpinWheel({ userId, onClose }: Props) {
   const supabase = createClient();
 
   const segAngle = (2 * Math.PI) / CHALLENGES.length;
+  const SIZE = 300;
 
   function draw(rot: number) {
     const canvas = canvasRef.current;
@@ -36,20 +37,40 @@ export default function SpinWheel({ userId, onClose }: Props) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    canvas.width = 320;
-    canvas.height = 320;
+    // Fix blur on retina/high-DPI screens
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = SIZE * dpr;
+    canvas.height = SIZE * dpr;
+    canvas.style.width = `${SIZE}px`;
+    canvas.style.height = `${SIZE}px`;
+    ctx.scale(dpr, dpr);
 
-    const cx = 160;
-    const cy = 160;
-    const r = 148;
+    const cx = SIZE / 2;
+    const cy = SIZE / 2;
+    const r = SIZE / 2 - 10;
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, SIZE, SIZE);
 
-    // Outer glow ring
+    // Dark outer ring shadow
     ctx.beginPath();
-    ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(249,115,22,0.25)";
-    ctx.lineWidth = 12;
+    ctx.arc(cx, cy, r + 8, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0,0,0,0.5)";
+    ctx.fill();
+
+    // Outer decorative ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+    const outerRing = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    outerRing.addColorStop(0, "#3f3f46");
+    outerRing.addColorStop(1, "#27272a");
+    ctx.fillStyle = outerRing;
+    ctx.fill();
+
+    // Glow ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(249,115,22,0.4)";
+    ctx.lineWidth = 2;
     ctx.stroke();
 
     // Segments
@@ -57,62 +78,58 @@ export default function SpinWheel({ userId, onClose }: Props) {
       const start = i * segAngle + rot;
       const end = (i + 1) * segAngle + rot;
 
-      const grad = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r);
-      grad.addColorStop(0, `${ch.color}88`);
-      grad.addColorStop(1, `${ch.color}dd`);
-
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, r, start, end);
       ctx.closePath();
-      ctx.fillStyle = grad;
+
+      // Alternating brightness for adjacent segments
+      const isDark = i % 2 === 0;
+      const alpha = isDark ? "cc" : "ff";
+      ctx.fillStyle = ch.color + alpha;
       ctx.fill();
 
-      ctx.strokeStyle = "#09090b";
-      ctx.lineWidth = 2.5;
+      // Thin divider lines
+      ctx.strokeStyle = "rgba(0,0,0,0.5)";
+      ctx.lineWidth = 1.5;
       ctx.stroke();
     });
 
-    // Text + emoji
-    ctx.shadowColor = "rgba(0,0,0,1)";
-    ctx.shadowBlur = 6;
+    // Text + emoji on each segment
+    ctx.shadowColor = "rgba(0,0,0,0.8)";
+    ctx.shadowBlur = 4;
     CHALLENGES.forEach((ch, i) => {
       const mid = (i + 0.5) * segAngle + rot;
-      const emojiRadius = 118;
-      const labelRadius = 88;
 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(mid);
       ctx.textAlign = "center";
-      ctx.fillStyle = "#ffffff";
 
       // Emoji
-      ctx.font = "16px serif";
-      ctx.fillText(ch.emoji, 0, -emojiRadius);
+      ctx.font = `${Math.round(14 * (SIZE / 300))}px serif`;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(ch.emoji, 0, -r + 22);
 
-      // Label (possibly two lines)
-      ctx.font = "bold 9px system-ui";
+      // Label — two-line wrapping
+      ctx.font = `bold ${Math.round(8 * (SIZE / 300))}px -apple-system, system-ui, sans-serif`;
+      ctx.fillStyle = "rgba(255,255,255,0.95)";
       const words = ch.text.split(" ");
       let line1 = "";
       let line2 = "";
       for (const word of words) {
-        if ((line1 + " " + word).trim().length <= 14 || line1.length === 0) {
+        if ((line1 + " " + word).trim().length <= 13 || line1.length === 0) {
           line1 = (line1 ? `${line1} ` : "") + word;
         } else {
           line2 = (line2 ? `${line2} ` : "") + word;
         }
       }
-      if (!line2 && line1.length > 14) {
-        line1 = ch.text.slice(0, 14);
-        line2 = ch.text.slice(14);
-      }
-
+      const labelY = -r + 44;
       if (line2) {
-        ctx.fillText(line1, 0, -labelRadius - 5);
-        ctx.fillText(line2, 0, -labelRadius + 7);
+        ctx.fillText(line1, 0, labelY);
+        ctx.fillText(line2, 0, labelY + 10);
       } else {
-        ctx.fillText(line1, 0, -labelRadius);
+        ctx.fillText(line1, 0, labelY + 5);
       }
 
       ctx.restore();
@@ -120,37 +137,45 @@ export default function SpinWheel({ userId, onClose }: Props) {
     ctx.shadowBlur = 0;
 
     // Center hub
-    const hubGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 32);
-    hubGrad.addColorStop(0, "#3f3f46");
-    hubGrad.addColorStop(1, "#09090b");
+    const hubR = 28;
+    const hubGrad = ctx.createRadialGradient(cx, cy - 4, 2, cx, cy, hubR);
+    hubGrad.addColorStop(0, "#52525b");
+    hubGrad.addColorStop(1, "#18181b");
     ctx.beginPath();
-    ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+    ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
     ctx.fillStyle = hubGrad;
     ctx.fill();
-    ctx.strokeStyle = "#f97316";
-    ctx.lineWidth = 3;
-    ctx.stroke();
 
-    ctx.font = "20px serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText("🔥", cx, cy + 8);
-
-    // Pointer (top, above everything)
-    ctx.save();
-    ctx.translate(cx, 0);
+    // Hub border
     ctx.beginPath();
-    ctx.moveTo(0, 26);
-    ctx.lineTo(-11, 4);
-    ctx.quadraticCurveTo(0, -4, 11, 4);
+    ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+    ctx.strokeStyle = "#f97316";
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = "#f97316";
+    ctx.shadowBlur = 8;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Hub fire emoji
+    ctx.font = "18px serif";
+    ctx.textAlign = "center";
+    ctx.fillText("🔥", cx, cy + 7);
+
+    // Pointer (triangle pointing down from top)
+    ctx.save();
+    ctx.translate(cx, 14);
+    ctx.beginPath();
+    ctx.moveTo(0, 12);
+    ctx.lineTo(-9, -2);
+    ctx.lineTo(9, -2);
     ctx.closePath();
     ctx.fillStyle = "#f97316";
     ctx.shadowColor = "#f97316";
-    ctx.shadowBlur = 16;
+    ctx.shadowBlur = 12;
     ctx.fill();
-
+    // White dot on pointer
     ctx.beginPath();
-    ctx.arc(0, 2, 4, 0, Math.PI * 2);
+    ctx.arc(0, -2, 3.5, 0, Math.PI * 2);
     ctx.fillStyle = "#fff";
     ctx.shadowBlur = 0;
     ctx.fill();
@@ -213,7 +238,7 @@ export default function SpinWheel({ userId, onClose }: Props) {
       if (startTime === null) startTime = now;
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      let eased = easeOut(progress);
+      const eased = easeOut(progress);
       let currentRot = startRot + totalRot * eased;
 
       if (progress > 0.85) {
@@ -229,8 +254,7 @@ export default function SpinWheel({ userId, onClose }: Props) {
         requestAnimationFrame(frame);
       } else {
         setSpinning(false);
-        const finalRot = targetRot;
-        const norm = ((finalRot % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const norm = ((targetRot % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
         const idx = Math.floor(((2 * Math.PI - norm) % (2 * Math.PI)) / segAngle) % CHALLENGES.length;
         setResult(CHALLENGES[idx]);
       }
@@ -240,66 +264,74 @@ export default function SpinWheel({ userId, onClose }: Props) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-center">
-        <canvas
-          ref={canvasRef}
-          width={320}
-          height={320}
-          className="rounded-full"
-        />
+    <div className="space-y-5">
+      {/* Wheel */}
+      <div className="flex justify-center items-center">
+        <div className="relative">
+          <canvas ref={canvasRef} className="block" />
+        </div>
       </div>
 
+      {/* Result card */}
       {result && (
-        <div className="space-y-3">
-          <p className="text-xs text-zinc-400 text-center">✨ You landed on...</p>
-          <div className="bg-zinc-900 border border-orange-500/70 rounded-2xl p-4 space-y-3">
+        <div className="space-y-3 animate-fade-in">
+          <p className="text-xs text-zinc-400 text-center tracking-widest uppercase">✨ You landed on</p>
+          <div
+            className="rounded-2xl p-4 space-y-3 border"
+            style={{
+              background: `linear-gradient(135deg, ${result.color}18, ${result.color}08)`,
+              borderColor: `${result.color}50`,
+            }}
+          >
             <div className="flex items-center gap-3">
               <div
-                className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl transition-transform duration-200 hover:scale-110"
-                style={{ backgroundColor: `${result.color}33` }}
+                className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"
+                style={{ background: `${result.color}25` }}
               >
                 {result.emoji}
               </div>
-              <div>
-                <p className="text-white font-black text-sm">{result.text}</p>
-                <p className="text-orange-400 text-xs font-semibold">
-                  Save ~${result.reward} · {result.days} day{result.days > 1 ? "s" : ""}
-                </p>
+              <div className="flex-1 min-w-0">
+                <p className="text-white font-bold text-sm leading-snug">{result.text}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <span
+                    className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                    style={{ background: `${result.color}30`, color: result.color }}
+                  >
+                    Save ~${result.reward}
+                  </span>
+                  <span className="text-zinc-500 text-xs">{result.days} day{result.days > 1 ? "s" : ""}</span>
+                </div>
               </div>
             </div>
+
             {saved && (
-              <p className="text-xs text-emerald-400 text-center">
-                ✅ Saved to Savings Tab!
-              </p>
+              <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-2 text-center">
+                <p className="text-emerald-400 text-xs font-semibold">✅ Challenge saved to Savings tab!</p>
+              </div>
             )}
             {error && (
-              <p className="text-xs text-red-400 text-center">
-                {error}
-              </p>
+              <p className="text-red-400 text-xs text-center">{error}</p>
             )}
-            <div className="flex flex-col gap-2 pt-1">
+
+            <div className="flex flex-col gap-2">
               <button
                 type="button"
                 onClick={saveChallenge}
                 disabled={saving || saved}
-                className={`w-full bg-gradient-to-r from-orange-500 to-pink-500 text-white text-sm font-semibold py-2.5 rounded-xl transition-all duration-200 ${
-                  saving || saved
-                    ? "opacity-60 cursor-not-allowed"
-                    : "cursor-pointer hover:from-orange-600 hover:to-pink-600 hover:scale-105 hover:shadow-xl hover:shadow-orange-500/30 active:scale-95"
-                }`}
+                className="w-full text-white text-sm font-semibold py-2.5 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer hover:scale-[1.02] active:scale-95"
+                style={{
+                  background: saved
+                    ? "rgba(16,185,129,0.3)"
+                    : `linear-gradient(135deg, ${result.color}, ${result.color}cc)`,
+                }}
               >
-                {saved ? "Saved to Savings" : saving ? "Saving..." : "✅ Accept Challenge"}
+                {saved ? "Saved! 🎉" : saving ? "Saving..." : "✅ Accept Challenge"}
               </button>
               <button
                 type="button"
                 onClick={spin}
                 disabled={spinning}
-                className={`w-full text-xs text-zinc-300 py-2 rounded-lg border border-zinc-700 transition-all duration-200 ${
-                  spinning
-                    ? "opacity-50 cursor-not-allowed"
-                    : "cursor-pointer hover:bg-zinc-800 hover:border-orange-500 hover:scale-105 active:scale-95"
-                }`}
+                className="w-full text-xs text-zinc-400 py-2 rounded-xl border border-zinc-700/60 hover:border-zinc-500 hover:text-white hover:bg-zinc-800 transition-all duration-200 cursor-pointer active:scale-95"
               >
                 🔁 Spin again
               </button>
@@ -308,24 +340,36 @@ export default function SpinWheel({ userId, onClose }: Props) {
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={spin}
-        disabled={spinning}
-        className={`w-full border border-zinc-700 text-white font-black py-3.5 rounded-2xl bg-zinc-800 transition-all duration-200 ${
-          spinning
-            ? "opacity-60 cursor-not-allowed"
-            : "cursor-pointer hover:bg-zinc-700 hover:border-orange-500 hover:shadow-lg hover:shadow-orange-500/20 hover:scale-105 active:scale-95"
-        }`}
-      >
-        {spinning ? "Spinning... 🌀" : "🎰 Spin the Wheel"}
-      </button>
+      {/* Spin button */}
+      {!result && (
+        <button
+          type="button"
+          onClick={spin}
+          disabled={spinning}
+          className={`w-full py-4 rounded-2xl font-black text-base transition-all duration-200 ${
+            spinning
+              ? "bg-zinc-800 text-zinc-500 cursor-not-allowed"
+              : "bg-gradient-to-r from-orange-500 to-pink-500 text-white cursor-pointer hover:from-orange-400 hover:to-pink-400 hover:scale-[1.02] hover:shadow-xl hover:shadow-orange-500/30 active:scale-95"
+          }`}
+        >
+          {spinning ? (
+            <span className="flex items-center justify-center gap-2">
+              <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+              </svg>
+              Spinning...
+            </span>
+          ) : "🎰 Spin the Wheel"}
+        </button>
+      )}
+
       <button
         type="button"
         onClick={onClose}
-        className="w-full text-zinc-500 text-sm py-2 transition-all duration-200 hover:text-white hover:bg-zinc-800 rounded-lg active:scale-95 cursor-pointer"
+        className="w-full text-zinc-500 text-sm py-2 hover:text-white transition-colors rounded-lg hover:bg-zinc-800/50 cursor-pointer"
       >
-        Back
+        ← Back
       </button>
     </div>
   );

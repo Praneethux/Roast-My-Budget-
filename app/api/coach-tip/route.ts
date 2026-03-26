@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { callGroq } from "@/lib/groq";
 
 interface CoachBody {
   topCategory: string;
@@ -37,16 +38,8 @@ Rules:
 - Reference their actual category or stress spend amount
 - Be encouraging but honest`;
 
-    const ollamaRes = await fetch("http://localhost:11434/api/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "qwen2.5-coder", prompt, stream: false }),
-      signal: AbortSignal.timeout(20_000),
-    });
-
-    if (!ollamaRes.ok) throw new Error("AI service unavailable.");
-    const data = await ollamaRes.json();
-    const tipText = (data.response ?? "").trim().slice(0, 400);
+    const rawTip = await callGroq(prompt, "llama-3.1-8b-instant", 200);
+    const tipText = rawTip.trim().slice(0, 400);
     if (!tipText) throw new Error("AI returned empty response.");
 
     const lower = tipText.toLowerCase();

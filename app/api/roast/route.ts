@@ -4,6 +4,7 @@ import { RoastInput } from "@/lib/types";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { callGroq } from "@/lib/groq";
 
 const ALLOWED_TONES = ["SOFT", "SAVAGE", "MOTIVATIONAL"] as const;
 const VALID_CATEGORIES = ["Food", "Coffee", "Shopping", "Entertainment", "Transport", "Subscriptions", "Health", "Other"];
@@ -38,20 +39,7 @@ export async function POST(req: NextRequest) {
       .slice(0, 10);
 
     const prompt = buildRoastPrompt(body);
-
-    const ollamaRes = await fetch("http://localhost:11434/api/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "qwen2.5-coder", prompt, stream: false }),
-      signal: AbortSignal.timeout(30_000),
-    });
-
-    if (!ollamaRes.ok) {
-      throw new Error("AI service unavailable. Make sure Ollama is running: ollama serve");
-    }
-
-    const data = await ollamaRes.json();
-    const roastText: string = data.response ?? "";
+    const roastText = await callGroq(prompt, "llama-3.3-70b-versatile", 600);
     if (!roastText.trim()) throw new Error("AI returned an empty response. Try again.");
 
     // Save to Supabase if authenticated
@@ -75,7 +63,7 @@ export async function POST(req: NextRequest) {
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Something went wrong.";
     // Don't expose internal stack traces
-    const safe = msg.includes("Ollama") || msg.includes("AI") || msg.includes("Supabase")
+    const safe = msg.includes("AI") || msg.includes("Supabase")
       ? msg
       : "Something went wrong. Please try again.";
     return NextResponse.json({ error: safe }, { status: 500 });

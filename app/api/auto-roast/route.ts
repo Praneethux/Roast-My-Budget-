@@ -3,6 +3,7 @@ import { buildRoastPrompt } from "@/lib/roastPrompt";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { callGroq } from "@/lib/groq";
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
@@ -51,16 +52,7 @@ export async function POST(req: NextRequest) {
     };
 
     const prompt = buildRoastPrompt(roastInput);
-    const ollamaRes = await fetch("http://localhost:11434/api/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "qwen2.5-coder", prompt, stream: false }),
-      signal: AbortSignal.timeout(30_000),
-    });
-
-    if (!ollamaRes.ok) throw new Error("AI service unavailable. Run: ollama serve");
-    const data = await ollamaRes.json();
-    const roastText: string = data.response ?? "";
+    const roastText = await callGroq(prompt, "llama-3.3-70b-versatile", 600);
     if (!roastText.trim()) throw new Error("AI returned an empty response.");
 
     const cookieStore = cookies();
@@ -82,6 +74,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ roast: roastText, total, topCategory: top_categories[0]?.name });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Something went wrong.";
-    return NextResponse.json({ error: msg.includes("Ollama") || msg.includes("AI") ? msg : "Something went wrong." }, { status: 500 });
+    return NextResponse.json({ error: msg.includes("AI") ? msg : "Something went wrong." }, { status: 500 });
   }
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { callGroq } from "@/lib/groq";
 
 const VALID_CATEGORIES = ["Food", "Coffee", "Shopping", "Entertainment", "Transport", "Subscriptions", "Health", "Other"];
 
@@ -30,16 +31,8 @@ Categories (pick the closest): ${VALID_CATEGORIES.join(", ")}
 If NOT a payment email: {"isTransaction": false}
 If currency unclear, default to GBP. Amount must be a positive number.`;
 
-    const ollamaRes = await fetch("http://localhost:11434/api/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "qwen2.5-coder", prompt, stream: false }),
-      signal: AbortSignal.timeout(20_000),
-    });
-
-    if (!ollamaRes.ok) throw new Error("AI service unavailable.");
-    const data = await ollamaRes.json();
-    const jsonMatch = (data.response ?? "").trim().match(/\{[\s\S]*?\}/);
+    const raw = await callGroq(prompt, "llama-3.1-8b-instant", 300);
+    const jsonMatch = raw.trim().match(/\{[\s\S]*?\}/);
     if (!jsonMatch) throw new Error("Could not parse response.");
 
     const parsed = JSON.parse(jsonMatch[0]);
