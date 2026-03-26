@@ -9,6 +9,44 @@ import BudgetMemory from "./games/MindGame2";
 import BudgetPuzzle from "./games/BudgetPuzzle";
 import BudgetBlaster from "./games/BudgetBlaster";
 
+/* SVG icons — no emoji as UI chrome (ui-ux-pro-max rule) */
+function IconArrowLeft({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+  );
+}
+function IconLock({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2"/>
+      <path d="M7 11V7a5 5 0 0110 0v4"/>
+    </svg>
+  );
+}
+function IconCheck({ className = "w-3.5 h-3.5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  );
+}
+function IconPlay({ className = "w-3.5 h-3.5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <polygon points="5 3 19 12 5 21 5 3"/>
+    </svg>
+  );
+}
+function IconTarget({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+    </svg>
+  );
+}
+
 interface Props { userId: string; }
 
 export default function GamesHub({ userId }: Props) {
@@ -30,16 +68,17 @@ export default function GamesHub({ userId }: Props) {
   function renderGame() {
     const close = () => setActiveGame(null);
     switch (activeGame) {
-      case "spin_wheel": return <SpinWheel userId={userId} onClose={close} />;
-      case "swipe_save": return <SwipeToSave onClose={close} />;
+      case "spin_wheel":    return <SpinWheel userId={userId} onClose={close} />;
+      case "swipe_save":    return <SwipeToSave onClose={close} />;
       case "spend_or_save": return <SpendOrSave onClose={close} />;
       case "budget_memory": return <BudgetMemory onClose={close} />;
       case "budget_puzzle": return <BudgetPuzzle onClose={close} />;
-      case "budget_blaster": return <BudgetBlaster onClose={close} />;
+      case "budget_blaster":return <BudgetBlaster onClose={close} />;
       default: return null;
     }
   }
 
+  /* ── Active game view ── */
   if (activeGame) {
     const game = GAMES.find(g => g.key === activeGame);
     return (
@@ -47,80 +86,94 @@ export default function GamesHub({ userId }: Props) {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setActiveGame(null)}
-            className="text-zinc-400 hover:text-white text-xl transition-all duration-150 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-zinc-800 active:scale-90 cursor-pointer"
-          >
-            ←
+            aria-label="Back to games"
+            className="flex items-center justify-center rounded-xl transition-all duration-150 min-w-[44px] min-h-[44px] cursor-pointer text-[#94A3B8] hover:text-white"
+            style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)" }}>
+            <IconArrowLeft className="w-5 h-5" />
           </button>
-          <h2 className="font-black text-white text-lg">{game?.emoji} {game?.name}</h2>
+          <div>
+            <h2 className="font-black text-white text-base">{game?.name}</h2>
+            <p className="text-[#475569] text-xs">{game?.description}</p>
+          </div>
         </div>
         {renderGame()}
       </div>
     );
   }
 
+  const progressPct = Math.min((completedChallenges / 5) * 100, 100);
+
   return (
     <div className="space-y-4">
+      {/* Daily challenge banner */}
       {showBanner && (
-        <div className="bg-gradient-to-r from-orange-500/10 to-pink-500/10 border border-orange-500/30 rounded-2xl p-3 flex justify-between items-start gap-2">
-          <p className="text-sm text-zinc-300">
-            🎯 <span className="font-bold text-orange-400">Daily Challenge:</span> Complete a savings goal to unlock today's game reward
-          </p>
+        <div className="rounded-2xl p-4 flex justify-between items-start gap-3"
+          style={{ background: "rgba(249,115,22,0.06)", border: "1px solid rgba(249,115,22,0.18)" }}>
+          <div className="flex items-start gap-2.5">
+            <IconTarget className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-orange-400 font-bold text-xs tracking-wide uppercase mb-0.5">Daily Challenge</p>
+              <p className="text-[#94A3B8] text-sm leading-snug">
+                Complete a savings goal to unlock today's game reward
+              </p>
+            </div>
+          </div>
           <button
             type="button"
             onClick={() => setShowBanner(false)}
-            className="text-zinc-600 hover:text-zinc-400 shrink-0 text-xs"
-          >
-            ✕
+            aria-label="Dismiss"
+            className="text-[#475569] hover:text-[#94A3B8] shrink-0 cursor-pointer min-w-[24px] min-h-[24px] flex items-center justify-center transition-colors">
+            <svg className="w-3.5 h-3.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth={1.5}>
+              <path d="M1 1l10 10M11 1L1 11"/>
+            </svg>
           </button>
         </div>
       )}
 
+      {/* Header */}
       <div className="flex justify-between items-center">
-        <h2 className="font-black text-white text-lg">🎮 Game Pack</h2>
-        <span className="text-xs text-zinc-500">{unlocked.length}/{GAMES.length} unlocked</span>
+        <h2 className="font-black text-white text-lg tracking-tight">Game Pack</h2>
+        <span className="text-xs font-semibold px-2.5 py-1 rounded-full"
+          style={{ background: "var(--color-surface-2)", color: "#94A3B8", border: "1px solid var(--color-border)" }}>
+          {unlocked.length}/{GAMES.length} unlocked
+        </span>
       </div>
 
-      {/* Progress + milestones */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
-        <div className="flex justify-between items-center text-xs">
-          <span className="text-zinc-400">Savings challenges completed</span>
-          <span className="text-orange-400 font-bold">{completedChallenges}/5</span>
+      {/* Progress card — fintech style */}
+      <div className="rounded-2xl p-5 space-y-4"
+        style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)", boxShadow: "var(--shadow-card)" }}>
+        <div className="flex justify-between items-center">
+          <p className="text-[#94A3B8] text-xs font-medium">Savings challenges completed</p>
+          <span className="num-tick font-black text-sm" style={{ color: "var(--color-accent)" }}>
+            {completedChallenges}/5
+          </span>
         </div>
-        <div className="flex items-center gap-1 w-full">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <div key={n} className="flex-1 flex flex-col items-center gap-1">
-              <div
-                className={`w-3 h-3 rounded-full border-2 transition-all ${
+
+        {/* Progress track */}
+        <div className="space-y-2">
+          <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--color-surface-2)" }}>
+            <div className="h-full rounded-full transition-all duration-700"
+              style={{ width: `${progressPct}%`, background: "linear-gradient(90deg, #f97316, #ec4899)" }} />
+          </div>
+          {/* Milestone dots */}
+          <div className="flex justify-between px-0.5">
+            {[1, 2, 3, 4, 5].map(n => (
+              <div key={n} className="flex flex-col items-center gap-1">
+                <div className={`w-2.5 h-2.5 rounded-full border-2 transition-all duration-300 ${
                   completedChallenges >= n
-                    ? "bg-orange-500 border-orange-500"
-                    : "bg-zinc-800 border-zinc-600"
-                }`}
-              />
-              <div
-                className={`h-1 w-full rounded-full ${
-                  completedChallenges >= n ? "bg-orange-500" : "bg-zinc-800"
-                }`}
-              />
-            </div>
-          ))}
+                    ? "bg-orange-500 border-orange-500 shadow-sm shadow-orange-500/40"
+                    : "border-[#334155]"
+                }`} style={completedChallenges < n ? { background: "var(--color-surface-2)" } : {}} />
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-xl">🔥</span>
-          {completedChallenges > 0 ? (
-            <span className="text-zinc-300 font-medium">
-              {completedChallenges} challenge{completedChallenges > 1 ? "s" : ""} completed
-            </span>
-          ) : (
-            <span className="text-zinc-500">Start your streak today!</span>
-          )}
-        </div>
-        <p className="text-xs text-zinc-500">
-          {5 - Math.min(completedChallenges, 5) > 0
-            ? `🔓 ${5 - Math.min(completedChallenges, 5)} more challenge${
-                5 - Math.min(completedChallenges, 5) > 1 ? "s" : ""
-              } to unlock all games`
-            : "🎉 All games unlocked!"
-          }
+
+        {/* Status line */}
+        <p className="text-xs" style={{ color: "#475569" }}>
+          {completedChallenges >= 5
+            ? "🎉 All games unlocked!"
+            : `${5 - Math.min(completedChallenges, 5)} more challenge${5 - completedChallenges > 1 ? "s" : ""} to unlock all games`}
         </p>
       </div>
 
@@ -132,47 +185,71 @@ export default function GamesHub({ userId }: Props) {
             <button key={game.key}
               onClick={() => isUnlocked && setActiveGame(game.key)}
               disabled={!isUnlocked}
-              className={`relative rounded-2xl p-4 text-left space-y-2 border transition-all duration-200 ease-expo-out ${
+              className={`relative rounded-2xl p-4 text-left space-y-3 transition-all duration-200 ${
                 isUnlocked
-                  ? "bg-zinc-900 border-zinc-700 hover:border-orange-500/50 hover:bg-zinc-800 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-500/10 active:translate-y-0 active:shadow-none active:scale-[0.98] cursor-pointer"
-                  : "bg-zinc-900/50 border-zinc-800 cursor-not-allowed opacity-50"
-              }`}>
-              {isUnlocked ? (
-                <span className="absolute top-2 right-2 text-xs bg-green-500/20 text-green-400 border border-green-600/30 px-1.5 py-0.5 rounded-full">
-                  PLAY →
-                </span>
-              ) : (
-                <span className="absolute top-2 right-2 text-xs bg-red-500/20 text-red-400 border border-red-600/30 px-1.5 py-0.5 rounded-full">
-                  LOCKED
-                </span>
-              )}
+                  ? "hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer"
+                  : "cursor-not-allowed"
+              }`}
+              style={{
+                background: "var(--color-surface)",
+                border: `1px solid ${isUnlocked ? "var(--color-border-mid)" : "var(--color-border)"}`,
+                boxShadow: "var(--shadow-card)",
+                opacity: isUnlocked ? 1 : 0.45,
+              }}>
+
+              {/* Status badge */}
+              <div className={`absolute top-3 right-3 flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                isUnlocked
+                  ? "text-emerald-400"
+                  : "text-[#475569]"
+              }`}
+                style={{
+                  background: isUnlocked ? "rgba(34,197,94,0.1)" : "var(--color-surface-2)",
+                  border: `1px solid ${isUnlocked ? "rgba(34,197,94,0.2)" : "var(--color-border)"}`,
+                }}>
+                {isUnlocked
+                  ? <><IconPlay className="w-2.5 h-2.5" /> Play</>
+                  : <><IconLock className="w-2.5 h-2.5" /> Locked</>}
+              </div>
+
+              {/* Lock overlay */}
               {!isUnlocked && (
-                <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-zinc-950/60 backdrop-blur-sm">
-                  <div className="text-center space-y-1">
-                    <span className="text-2xl">🔒</span>
-                    <p className="text-zinc-400 text-xs px-2">{game.unlockRequirement}</p>
+                <div className="absolute inset-0 flex items-center justify-center rounded-2xl"
+                  style={{ background: "rgba(2,6,23,0.5)", backdropFilter: "blur(3px)" }}>
+                  <div className="text-center space-y-1 px-3">
+                    <IconLock className="w-6 h-6 mx-auto text-[#475569]" />
+                    <p className="text-[#475569] text-xs leading-tight">{game.unlockRequirement}</p>
                   </div>
                 </div>
               )}
+
+              {/* Game emoji (data content — emoji OK) */}
               <span className="text-3xl">{game.emoji}</span>
+
               <div>
-                <p className={`font-bold text-sm ${isUnlocked ? "text-white" : "text-zinc-500"}`}>{game.name}</p>
-                <p className="text-zinc-500 text-xs mt-0.5 leading-tight">{game.description}</p>
+                <p className="font-bold text-sm text-[#F8FAFC]">{game.name}</p>
+                <p className="text-[#475569] text-xs mt-0.5 leading-tight">{game.description}</p>
               </div>
+
               {isUnlocked && (
-                <span className="inline-block text-xs bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full">
-                  ✅ Unlocked
-                </span>
+                <div className="flex items-center gap-1">
+                  <IconCheck className="w-3 h-3 text-emerald-400" />
+                  <span className="text-emerald-400 text-[10px] font-semibold">Unlocked</span>
+                </div>
               )}
             </button>
           );
         })}
       </div>
 
+      {/* How-to-unlock tip */}
       {completedChallenges === 0 && (
-        <div className="bg-orange-500/10 border border-orange-500/30 rounded-2xl p-4 text-center space-y-1">
-          <p className="text-orange-400 font-bold text-sm">🎯 How to unlock games</p>
-          <p className="text-zinc-400 text-xs">Go to the 💰 Savings tab → Create a challenge → Complete it → Come back here!</p>
+        <div className="rounded-2xl p-4 text-center space-y-1"
+          style={{ background: "rgba(249,115,22,0.06)", border: "1px solid rgba(249,115,22,0.15)" }}>
+          <p className="text-orange-400 font-bold text-sm">How to unlock games</p>
+          <p className="text-[#94A3B8] text-xs leading-relaxed">
+            Go to the Savings tab → Create a challenge → Complete it → Come back here!
+          </p>
         </div>
       )}
     </div>

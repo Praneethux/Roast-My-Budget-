@@ -210,13 +210,30 @@ export default function StatsTab({ userId, transactions, roastCount }: Props) {
   const circumference = 2 * Math.PI * radius;
   const strokeDash = ((100 - liveScore) / 100) * circumference;
 
+  // Fintech palette vars
+  const S = {
+    bg:       "var(--color-bg)",
+    surface:  "var(--color-surface)",
+    surface2: "var(--color-surface-2)",
+    border:   "var(--color-border)",
+    borderMid:"var(--color-border-mid)",
+    gain:     "var(--color-gain)",
+    loss:     "var(--color-loss)",
+    accent:   "var(--color-accent)",
+    text:     "var(--color-text)",
+    muted:    "var(--color-text-2)",
+    subtle:   "var(--color-text-3)",
+    card:     "var(--shadow-card)",
+  };
+
   return (
     <div className="space-y-4">
-      {/* Level header */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+      {/* ── Level / XP header ─────────────────────────────────────────── */}
+      <div className="rounded-2xl p-5 space-y-4"
+        style={{ background: S.surface, border: `1px solid ${S.borderMid}`, boxShadow: S.card }}>
         <div className="flex items-center justify-between gap-2">
           <div>
-            <p className="text-xs text-zinc-500 uppercase tracking-wide">
+            <p className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: S.subtle }}>
               Player Progress
             </p>
             <p className="text-lg font-black bg-gradient-to-r from-orange-400 to-pink-500 bg-clip-text text-transparent">
@@ -224,91 +241,73 @@ export default function StatsTab({ userId, transactions, roastCount }: Props) {
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-zinc-500">XP</p>
-            <p className="text-sm font-semibold text-white">{xp} XP</p>
+            <p className="text-[10px] uppercase tracking-wide" style={{ color: S.subtle }}>XP</p>
+            <p className="text-base font-black num-tick" style={{ color: S.accent }}>{xp}</p>
           </div>
         </div>
-        <div className="mt-1">
-          <div className="h-2 rounded-full bg-zinc-800 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-orange-500 to-pink-500 rounded-full transition-all duration-700"
-              style={{ width: `${xpProgress}%` }}
-            />
+        <div>
+          <div className="h-2 rounded-full overflow-hidden" style={{ background: S.surface2 }}>
+            <div className="h-full rounded-full transition-all duration-700"
+              style={{ width: `${xpProgress}%`, background: "linear-gradient(90deg,#f97316,#ec4899)" }} />
           </div>
-          <div className="flex justify-between text-[11px] text-zinc-500 mt-1">
+          <div className="flex justify-between text-[11px] mt-1.5" style={{ color: S.subtle }}>
             <span>{earnedKeys.size} / {allBadges.length} badges</span>
             <span>{xpToNext} XP to next level</span>
           </div>
         </div>
       </div>
 
-      {/* Toggle */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-2">
-        <div className="flex bg-zinc-950 rounded-2xl p-1">
-          <button
-            type="button"
-            onClick={() => setActiveView("badges")}
-            className={`flex-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-xs font-medium transition-all ${
-              activeView === "badges"
-                ? "bg-orange-500 text-white"
-                : "text-zinc-400"
-            }`}
-          >
-            <span className="text-sm">🎖️ Badges · {earnedKeys.size}/8</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveView("score")}
-            className={`flex-1 flex flex-col items-center gap-0.5 py-2 rounded-2xl text-xs font-medium transition-all ${
-              activeView === "score"
-                ? "bg-orange-500 text-white"
-                : "text-zinc-400"
-            }`}
-          >
-            <span className="text-sm">📊 Weekly Score</span>
-          </button>
+      {/* ── Toggle ────────────────────────────────────────────────────── */}
+      <div className="rounded-2xl p-1.5" style={{ background: S.surface, border: `1px solid ${S.border}` }}>
+        <div className="flex rounded-xl overflow-hidden" style={{ background: S.bg }}>
+          {[
+            { key: "badges" as View, label: `Badges · ${earnedKeys.size}/${allBadges.length}` },
+            { key: "score"  as View, label: "Weekly Score" },
+          ].map(v => (
+            <button key={v.key} type="button" onClick={() => setActiveView(v.key)}
+              className={`flex-1 py-2.5 text-xs font-semibold rounded-xl transition-all duration-200 cursor-pointer ${
+                activeView === v.key ? "text-white" : "text-[#475569] hover:text-[#94A3B8]"
+              }`}
+              style={activeView === v.key ? { background: "linear-gradient(135deg,#f97316,#ec4899)" } : {}}>
+              {v.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Content */}
+      {/* ── Badges ────────────────────────────────────────────────────── */}
       {activeView === "badges" && (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <div className="rounded-2xl p-4 space-y-3"
+          style={{ background: S.surface, border: `1px solid ${S.border}`, boxShadow: S.card }}>
           <div className="flex justify-between items-center">
-            <h2 className="font-bold text-white text-sm">Badge Collection</h2>
-            <span className="text-xs text-zinc-500">
+            <h2 className="font-bold text-white text-sm tracking-tight">Badge Collection</h2>
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full"
+              style={{ background: S.surface2, color: S.muted, border: `1px solid ${S.border}` }}>
               {earnedKeys.size}/{allBadges.length} earned
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2.5">
             {sortedBadges.map((badge) => {
               const earned = earnedKeys.has(badge.key);
               const earnedAt = badgeDateMap[badge.key];
               return (
-                <div
-                  key={badge.key}
-                  className={`rounded-xl p-3 flex items-center gap-3 border transition-all ${
-                    earned
-                      ? "bg-zinc-800 border-orange-500/40"
-                      : "bg-zinc-900 border-zinc-800 opacity-50 grayscale"
-                  }`}
-                >
-                  <div className="text-2xl">
-                    <span>{badge.emoji}</span>
-                  </div>
-                  <div className="space-y-0.5">
-                    <p className="text-xs font-bold text-white leading-tight">
-                      {badge.name}
-                    </p>
-                    <p className="text-[11px] text-zinc-500 leading-snug">
+                <div key={badge.key}
+                  className="rounded-xl p-3 flex items-center gap-2.5 transition-all duration-200"
+                  style={{
+                    background: earned ? "rgba(249,115,22,0.06)" : S.surface2,
+                    border: `1px solid ${earned ? "rgba(249,115,22,0.2)" : S.border}`,
+                    opacity: earned ? 1 : 0.45,
+                    filter: earned ? "none" : "grayscale(1)",
+                  }}>
+                  <span className="text-2xl shrink-0">{badge.emoji}</span>
+                  <div className="space-y-0.5 min-w-0">
+                    <p className="text-xs font-bold leading-tight truncate" style={{ color: S.text }}>{badge.name}</p>
+                    <p className="text-[10px] leading-snug line-clamp-2" style={{ color: S.subtle }}>
                       {earned ? badge.description : `Unlock: ${badge.description}`}
                     </p>
                     {earned && earnedAt && (
-                      <p className="text-[10px] text-zinc-600">
-                        Earned{" "}
-                        {new Date(earnedAt).toLocaleDateString("en", {
-                          month: "short",
-                          day: "numeric",
-                        })}
+                      <p className="text-[10px]" style={{ color: "#334155" }}>
+                        {new Date(earnedAt).toLocaleDateString("en", { month: "short", day: "numeric" })}
                       </p>
                     )}
                   </div>
@@ -319,95 +318,72 @@ export default function StatsTab({ userId, transactions, roastCount }: Props) {
         </div>
       )}
 
+      {/* ── Weekly Score ──────────────────────────────────────────────── */}
       {activeView === "score" && (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-4">
-          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
-            {/* Circular gauge */}
+        <div className="rounded-2xl p-5 space-y-5"
+          style={{ background: S.surface, border: `1px solid ${S.border}`, boxShadow: S.card }}>
+          <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+            {/* Circular gauge — fintech style */}
             <div className="relative w-32 h-32 shrink-0">
-              <svg
-                className="w-32 h-32 -rotate-90"
-                viewBox="0 0 120 120"
-              >
-                <circle
-                  cx="60"
-                  cy="60"
-                  r={radius}
-                  fill="none"
-                  stroke="#27272a"
-                  strokeWidth="10"
-                />
-                <circle
-                  cx="60"
-                  cy="60"
-                  r={radius}
-                  fill="none"
-                  stroke={
-                    liveScore >= 60
-                      ? "#ef4444"
-                      : liveScore >= 30
-                      ? "#eab308"
-                      : "#22c55e"
-                  }
+              <svg className="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r={radius} fill="none" stroke="var(--color-surface-2)" strokeWidth="10"/>
+                <circle cx="60" cy="60" r={radius} fill="none"
+                  stroke={liveScore >= 60 ? "#ef4444" : liveScore >= 30 ? "#f59e0b" : "#22c55e"}
                   strokeWidth="10"
                   strokeDasharray={circumference}
                   strokeDashoffset={strokeDash}
                   strokeLinecap="round"
-                  className="transition-all duration-700"
-                />
+                  className="transition-all duration-700"/>
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-2xl font-black text-white">
-                  {liveScore}
-                </span>
-                <span className="text-xs text-zinc-500">/100</span>
+                <span className="text-2xl font-black num-tick" style={{ color: S.text }}>{liveScore}</span>
+                <span className="text-[11px]" style={{ color: S.subtle }}>/100</span>
               </div>
             </div>
-            <div className="space-y-2 flex-1 text-center sm:text-left">
-              <div className={`text-sm font-bold ${scoreColor}`}>
-                {scoreEmoji} {scoreLabel}
+            <div className="space-y-2.5 flex-1 text-center sm:text-left">
+              <p className={`text-sm font-bold ${scoreColor}`}>{scoreEmoji} {scoreLabel}</p>
+              <div className="space-y-1">
+                <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                  <span className="text-xs px-2 py-0.5 rounded-full font-semibold"
+                    style={{ background: "rgba(239,68,68,0.1)", color: "#ef4444", border: "1px solid rgba(239,68,68,0.2)" }}>
+                    ${totalSpend.toFixed(2)} spent
+                  </span>
+                  <span className="text-xs px-2 py-0.5 rounded-full"
+                    style={{ background: S.surface2, color: S.muted, border: `1px solid ${S.border}` }}>
+                    mood: {topMood}
+                  </span>
+                </div>
               </div>
-              <p className="text-xs text-zinc-400">
-                Total: ${totalSpend.toFixed(2)} · Top mood: {topMood}
-              </p>
               {transactions.length > 0 && (
-                <button
-                  type="button"
-                  onClick={saveScore}
-                  className="inline-flex items-center justify-center text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-300 px-3 py-1.5 rounded-lg transition-colors"
-                >
-                  💾 Save this week
+                <button type="button" onClick={saveScore}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95"
+                  style={{ background: S.surface2, color: S.muted, border: `1px solid ${S.border}` }}>
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  Save this week
                 </button>
               )}
             </div>
           </div>
 
           {savedScores.length > 0 && (
-            <div className="space-y-3">
-              <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider">
-                Past 4 weeks
-              </p>
+            <div className="space-y-2.5">
+              <p className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: S.subtle }}>Past 4 weeks</p>
               <div className="grid grid-cols-2 gap-2">
                 {savedScores.map((s) => {
                   const { emoji: pastEmoji } = getScoreLabel(s.score);
+                  const scoreIsGood = s.score < 30;
                   return (
-                    <div
-                      key={s.week_start}
-                      className="bg-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between"
-                    >
+                    <div key={s.week_start} className="rounded-xl px-3 py-2.5 flex items-center justify-between"
+                      style={{ background: S.surface2, border: `1px solid ${S.border}` }}>
                       <div>
-                        <p className="text-[11px] text-zinc-400">
-                          {new Date(s.week_start).toLocaleDateString("en", {
-                            month: "short",
-                            day: "numeric",
-                          })}
+                        <p className="text-[10px] mb-0.5" style={{ color: S.subtle }}>
+                          {new Date(s.week_start).toLocaleDateString("en", { month: "short", day: "numeric" })}
                         </p>
-                        <p className="text-xs font-semibold text-white">
+                        <p className="text-xs font-bold" style={{ color: scoreIsGood ? "#22c55e" : "#ef4444" }}>
                           {pastEmoji} {s.score}/100
                         </p>
                       </div>
-                      <p className="text-[11px] text-zinc-500">
-                        ${s.total_spend.toFixed(2)}
-                      </p>
+                      <p className="text-[11px] tabular-nums" style={{ color: S.muted }}>${s.total_spend.toFixed(0)}</p>
                     </div>
                   );
                 })}
@@ -416,23 +392,23 @@ export default function StatsTab({ userId, transactions, roastCount }: Props) {
           )}
 
           {bestWeekScore !== null && (
-            <div className="bg-emerald-500/15 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs text-emerald-300 text-center">
-              🏅 Best week: {bestWeekScore}/100
+            <div className="rounded-xl px-4 py-2.5 text-xs text-center font-semibold"
+              style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)", color: "#22c55e" }}>
+              Best week: {bestWeekScore}/100
             </div>
           )}
         </div>
       )}
 
-      {/* New badge toast */}
+      {/* ── New badge toast ────────────────────────────────────────────── */}
       {newBadge && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-40">
-          <div className="bg-zinc-900 border border-orange-500/60 rounded-2xl px-4 py-3 shadow-lg shadow-orange-500/30 flex items-center gap-3 transform transition-all">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-40 animate-slide-up">
+          <div className="rounded-2xl px-4 py-3 flex items-center gap-3"
+            style={{ background: S.surface, border: "1px solid rgba(249,115,22,0.4)", boxShadow: "0 8px 32px rgba(249,115,22,0.2)" }}>
             <span className="text-2xl">{newBadge.emoji}</span>
-            <div className="space-y-0.5">
-              <p className="text-xs font-bold text-orange-400">
-                New badge unlocked!
-              </p>
-              <p className="text-sm text-white">{newBadge.name}</p>
+            <div>
+              <p className="text-xs font-bold text-orange-400">New badge unlocked!</p>
+              <p className="text-sm font-semibold" style={{ color: S.text }}>{newBadge.name}</p>
             </div>
           </div>
         </div>

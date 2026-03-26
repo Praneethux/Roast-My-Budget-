@@ -16,26 +16,107 @@ import SpendingChart from "@/components/SpendingChart";
 import FriendChallenge from "@/components/FriendChallenge";
 import type { User } from "@supabase/supabase-js";
 
+/* ── SVG icon set (Heroicons-style 24px) ─────────────────────────────────── */
+/* Rule from ui-ux-pro-max: "no-emoji-icons — use SVG icons, not emojis"     */
+
+function IconFlame({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2C12 2 7 7.5 7 12a5 5 0 0010 0c0-2-1-4-2-5 0 0 .5 3-1 4-1-2-2-3.5-2-5z"/>
+      <path d="M12 12c0 1.1-.9 2-2 2s-2-.9-2-2c0-1.5 1-3 2-4 .7 1.2 2 2.5 2 4z" fill="currentColor" stroke="none"/>
+    </svg>
+  );
+}
+
+function IconBarChart({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="12" width="4" height="9" rx="1"/>
+      <rect x="10" y="7" width="4" height="14" rx="1"/>
+      <rect x="17" y="3" width="4" height="18" rx="1"/>
+    </svg>
+  );
+}
+
+function IconWallet({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 7a2 2 0 012-2h16a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7z"/>
+      <path d="M2 10h20"/>
+      <circle cx="17" cy="15" r="1.5" fill="currentColor" stroke="none"/>
+    </svg>
+  );
+}
+
+function IconGamepad({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="8" width="20" height="10" rx="5"/>
+      <path d="M7 12h4M9 10v4"/>
+      <circle cx="16" cy="12" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="14" cy="14" r="1" fill="currentColor" stroke="none"/>
+    </svg>
+  );
+}
+
+function IconSignOut({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+      <polyline points="16 17 21 12 16 7"/>
+      <line x1="21" y1="12" x2="9" y2="12"/>
+    </svg>
+  );
+}
+
+function IconDownload({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2v13m0 0l-4-4m4 4l4-4"/>
+      <path d="M3 18v2a1 1 0 001 1h16a1 1 0 001-1v-2"/>
+    </svg>
+  );
+}
+
+function IconAlertTriangle({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+      <line x1="12" y1="9" x2="12" y2="13"/>
+      <line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>
+  );
+}
+
+/* ── Tab definition ──────────────────────────────────────────────────────── */
 const TABS = [
-  { key: "roast",   emoji: "🔥", label: "Roast" },
-  { key: "stats",   emoji: "🏆", label: "Progress" },
-  { key: "savings", emoji: "💰", label: "Savings" },
-  { key: "games",   emoji: "🎮", label: "Games" },
+  { key: "roast",   Icon: IconFlame,    label: "Roast"    },
+  { key: "stats",   Icon: IconBarChart, label: "Progress" },
+  { key: "savings", Icon: IconWallet,   label: "Savings"  },
+  { key: "games",   Icon: IconGamepad,  label: "Games"    },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
+/* ── Mood chip colors ────────────────────────────────────────────────────── */
 const MOOD_COLORS: Record<string, string> = {
-  happy:       "bg-green-900/40 text-green-400",
-  celebratory: "bg-yellow-900/40 text-yellow-400",
-  bored:       "bg-zinc-700/60 text-zinc-400",
-  sad:         "bg-blue-900/40 text-blue-400",
-  stressed:    "bg-red-900/40 text-red-400",
-  anxious:     "bg-purple-900/40 text-purple-400",
+  happy:       "bg-emerald-950/50 text-emerald-400 border border-emerald-800/40",
+  celebratory: "bg-yellow-950/50  text-yellow-400  border border-yellow-800/40",
+  bored:       "bg-slate-800/60   text-slate-400   border border-slate-700/40",
+  sad:         "bg-blue-950/50    text-blue-400    border border-blue-800/40",
+  stressed:    "bg-red-950/50     text-red-400     border border-red-800/40",
+  anxious:     "bg-purple-950/50  text-purple-400  border border-purple-800/40",
 };
 
+/* ── Category icons (data content — emoji OK per skill rules) ───────────── */
 const CATEGORY_ICONS: Record<string, string> = {
   Food: "🍕", Coffee: "☕", Shopping: "🛍️", Entertainment: "🎬",
   Transport: "🚗", Subscriptions: "📱", Health: "💊", Other: "📌",
+};
+
+const CATEGORY_COLORS: Record<string, string> = {
+  Food: "#f97316", Coffee: "#a16207", Shopping: "#ec4899",
+  Entertainment: "#8b5cf6", Transport: "#0ea5e9",
+  Subscriptions: "#06b6d4", Health: "#22c55e", Other: "#64748b",
 };
 
 function buildRoastInput(transactions: Transaction[], currency: string): RoastInput {
@@ -81,7 +162,6 @@ export default function Home() {
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
   const supabase = createClient();
 
-  // Splash screen: fade after 1.2s, unmount at 1.6s
   useEffect(() => {
     const t1 = setTimeout(() => setSplashFading(true), 1200);
     const t2 = setTimeout(() => setSplashDone(true), 1650);
@@ -105,13 +185,8 @@ export default function Home() {
     if (key === activeTab) return;
     setPrevTab(activeTab);
     setActiveTab(key);
-    // Trigger bounce animation on icon
     const el = tabRefs.current[key];
-    if (el) {
-      el.classList.remove("tab-bounce");
-      void el.offsetWidth; // reflow to restart
-      el.classList.add("tab-bounce");
-    }
+    if (el) { el.classList.remove("tab-bounce"); void el.offsetWidth; el.classList.add("tab-bounce"); }
   }
 
   async function handleAuth(e: React.FormEvent) {
@@ -155,23 +230,23 @@ export default function Home() {
     return Object.entries(m).sort((a, b) => b[1] - a[1])[0]?.[0] || "misc";
   })();
 
-  // ── Splash Screen ───────────────────────────────────────────────────────────
   return (
     <>
+      {/* ── Splash Screen ─────────────────────────────────────────────────── */}
       {!splashDone && (
         <div
-          className="fixed inset-0 z-[9999] bg-[#0a0a0a] flex flex-col items-center justify-center gap-5 transition-opacity duration-500"
-          style={{ opacity: splashFading ? 0 : 1, pointerEvents: splashFading ? "none" : "auto" }}
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center gap-5 transition-opacity duration-500"
+          style={{ opacity: splashFading ? 0 : 1, pointerEvents: splashFading ? "none" : "auto", background: "var(--color-bg)" }}
         >
-          <div className="splash-logo flex flex-col items-center gap-3">
+          <div className="splash-logo flex flex-col items-center gap-4">
             <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-orange-500 to-pink-600 flex items-center justify-center shadow-2xl shadow-orange-500/40">
-              <span className="text-4xl">🔥</span>
+              <IconFlame className="w-9 h-9 text-white" />
             </div>
             <div className="text-center">
               <h1 className="text-2xl font-black bg-gradient-to-r from-orange-400 to-pink-500 bg-clip-text text-transparent">
                 Roast My Budget
               </h1>
-              <p className="text-zinc-600 text-xs mt-1">AI-powered financial roasting</p>
+              <p className="text-[#475569] text-xs mt-1 tracking-wide">AI-powered financial roasting</p>
             </div>
           </div>
           <div className="splash-dots flex gap-1.5">
@@ -183,39 +258,51 @@ export default function Home() {
         </div>
       )}
 
-      {/* ── Auth Screen ─────────────────────────────────────────────────────── */}
+      {/* ── Auth Screen ───────────────────────────────────────────────────── */}
       {!user ? (
-        <main className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center px-4">
+        <main className="min-h-screen text-white flex items-center justify-center px-4" style={{ background: "var(--color-bg)" }}>
           <div className="w-full max-w-sm space-y-6 animate-scale-in">
+            {/* Logo */}
             <div className="text-center space-y-3">
               <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-orange-500 to-pink-600 flex items-center justify-center shadow-2xl shadow-orange-500/30 mx-auto">
-                <span className="text-4xl">🔥</span>
+                <IconFlame className="w-9 h-9 text-white" />
               </div>
               <div>
                 <h1 className="text-3xl font-black bg-gradient-to-r from-orange-400 to-pink-500 bg-clip-text text-transparent">
                   Roast My Budget
                 </h1>
-                <p className="text-zinc-500 text-sm mt-1">AI-powered financial roasting. Save money. Laugh.</p>
+                <p className="text-[#475569] text-sm mt-1">AI-powered financial roasting. Save money. Laugh.</p>
               </div>
             </div>
-            <div className="bg-[#141414] border border-white/[0.06] rounded-2xl p-6 space-y-4 shadow-xl shadow-black/50">
+
+            {/* Auth card — fintech surface */}
+            <div className="rounded-2xl p-6 space-y-4" style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)", boxShadow: "var(--shadow-raised)" }}>
               <h2 className="font-bold text-white text-base">
-                {authMode === "login" ? "Welcome back 👋" : "Join the roast 🔥"}
+                {authMode === "login" ? "Welcome back" : "Create your account"}
               </h2>
               <input type="email" value={email} onChange={e => setEmail(e.target.value)}
-                placeholder="Email" required autoComplete="email" inputMode="email"
-                className="w-full bg-[#1c1c1c] border border-white/[0.08] hover:border-white/[0.14] text-white rounded-xl px-4 py-3 text-sm outline-none transition-all duration-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 min-h-[48px]" />
+                placeholder="Email address" required autoComplete="email" inputMode="email"
+                className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all duration-200 min-h-[48px] text-white placeholder:text-[#475569]"
+                style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-border-mid)" }}
+                onFocus={e => (e.target.style.borderColor = "var(--color-accent)")}
+                onBlur={e => (e.target.style.borderColor = "var(--color-border-mid)")} />
               <input type="password" value={password} onChange={e => setPassword(e.target.value)}
                 placeholder="Password" required
                 autoComplete={authMode === "login" ? "current-password" : "new-password"}
-                className="w-full bg-[#1c1c1c] border border-white/[0.08] hover:border-white/[0.14] text-white rounded-xl px-4 py-3 text-sm outline-none transition-all duration-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 min-h-[48px]" />
+                className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all duration-200 min-h-[48px] text-white placeholder:text-[#475569]"
+                style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-border-mid)" }}
+                onFocus={e => (e.target.style.borderColor = "var(--color-accent)")}
+                onBlur={e => (e.target.style.borderColor = "var(--color-border-mid)")} />
+
               {authError && (
-                <p className="text-red-400 text-xs bg-red-950/40 border border-red-800/50 rounded-xl px-3 py-2.5">
-                  ⚠️ {authError}
-                </p>
+                <div className="flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-red-400 text-xs"
+                  style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)" }}>
+                  <IconAlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{authError}</span>
+                </div>
               )}
-              <button type="button" onClick={handleAuth}
-                disabled={authLoading}
+
+              <button type="button" onClick={handleAuth} disabled={authLoading}
                 className={`w-full bg-gradient-to-r from-orange-500 to-pink-500 text-white font-bold py-3.5 rounded-xl min-h-[52px] text-base transition-all duration-200 flex items-center justify-center gap-2 ${
                   authLoading ? "opacity-50 cursor-not-allowed" : "hover:from-orange-600 hover:to-pink-600 hover:scale-[1.02] hover:shadow-lg hover:shadow-orange-500/30 active:scale-[0.98] cursor-pointer"
                 }`}>
@@ -223,46 +310,57 @@ export default function Home() {
                   <><svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg> Signing in...</>
                 ) : authMode === "login" ? "Sign In" : "Create Account"}
               </button>
-              <p className="text-zinc-700 text-xs text-center">Free forever · No credit card needed</p>
+              <p className="text-[#334155] text-xs text-center">Free forever · No credit card needed</p>
               <button type="button" onClick={() => setAuthMode(authMode === "login" ? "signup" : "login")}
-                className="w-full text-zinc-400 text-sm hover:text-white py-2 rounded-xl hover:bg-white/[0.04] transition-all duration-200 active:scale-95 cursor-pointer">
+                className="w-full text-[#94A3B8] text-sm hover:text-white py-2 rounded-xl hover:bg-white/[0.04] transition-all duration-200 active:scale-95 cursor-pointer">
                 {authMode === "login" ? "No account? Sign up free →" : "Already have an account? Sign in"}
               </button>
             </div>
           </div>
         </main>
+
       ) : (
-        /* ── Main App ─────────────────────────────────────────────────────────── */
-        <main className="min-h-screen bg-[#0a0a0a] text-white pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]">
+        /* ── Main App ───────────────────────────────────────────────────────── */
+        <main className="min-h-screen text-white pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]"
+          style={{ background: "var(--color-bg)" }}>
           <div className="max-w-2xl mx-auto px-4 pt-5 pb-4 space-y-5">
 
-            {/* Header */}
+            {/* ── Header ──────────────────────────────────────────────────── */}
             <div className="flex items-center justify-between">
-              <h1 className="text-xl font-black bg-gradient-to-r from-orange-400 to-pink-500 bg-clip-text text-transparent animate-fade-in">
-                🔥 Roast My Budget
-              </h1>
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-pink-600 flex items-center justify-center shadow-lg shadow-orange-500/25">
+                  <IconFlame className="w-4 h-4 text-white" />
+                </div>
+                <h1 className="text-base font-black bg-gradient-to-r from-orange-400 to-pink-500 bg-clip-text text-transparent animate-fade-in">
+                  Roast My Budget
+                </h1>
+              </div>
               <div className="flex items-center gap-2">
                 {installPrompt && (
                   <button
                     onClick={() => (installPrompt as unknown as { prompt: () => void }).prompt()}
-                    className="text-xs bg-orange-500/15 border border-orange-500/30 text-orange-400 px-3 py-1.5 rounded-xl hover:bg-orange-500/25 hover:scale-105 transition-all duration-200 cursor-pointer min-h-[36px] flex items-center">
-                    📱 Install
+                    className="flex items-center gap-1.5 text-xs border text-orange-400 px-2.5 py-1.5 rounded-xl transition-all duration-200 cursor-pointer min-h-[36px]"
+                    style={{ background: "rgba(249,115,22,0.08)", borderColor: "rgba(249,115,22,0.25)" }}>
+                    <IconDownload className="w-3.5 h-3.5" />
+                    Install
                   </button>
                 )}
                 <NotificationBell userId={user.id} />
                 <button onClick={handleSignOut}
-                  className="px-3 py-1.5 text-xs bg-white/[0.06] border border-white/[0.06] rounded-xl text-zinc-400 transition-all duration-200 hover:bg-red-900/30 hover:border-red-800/50 hover:text-red-300 hover:scale-105 active:scale-95 cursor-pointer min-h-[36px]">
-                  Sign out
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-xl text-[#94A3B8] transition-all duration-200 hover:text-red-300 hover:scale-105 active:scale-95 cursor-pointer min-h-[36px]"
+                  style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)" }}>
+                  <IconSignOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Sign out</span>
                 </button>
               </div>
             </div>
 
-            {/* ── Roast Tab ─────────────────────────────────────────────────── */}
+            {/* ── Roast Tab ───────────────────────────────────────────────── */}
             {activeTab === "roast" && (
               <div className="space-y-4 animate-fade-in">
                 {/* Currency bar */}
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-zinc-600">Currency:</span>
+                  <span className="text-xs text-[#475569]">Currency:</span>
                   <CurrencySelector value={currency} onChange={handleCurrencyChange} />
                 </div>
 
@@ -273,38 +371,52 @@ export default function Home() {
 
                 {/* Transaction list */}
                 {transactions.length > 0 && (
-                  <div className="bg-[#141414] border border-white/[0.06] rounded-2xl p-5 space-y-3 shadow-lg shadow-black/30">
+                  <div className="rounded-2xl p-5 space-y-3" style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)", boxShadow: "var(--shadow-card)" }}>
                     <div className="flex justify-between items-center">
-                      <h2 className="font-bold text-white text-sm">💸 This Session</h2>
-                      <div className="text-right">
-                        <span className="text-orange-400 font-bold text-sm">{formatAmount(total, currency)}</span>
-                        <span className="text-zinc-600 text-xs ml-1">total</span>
+                      <h2 className="font-bold text-white text-sm tracking-tight">This Session</h2>
+                      <div className="flex items-center gap-1.5">
+                        <span className="num-tick font-bold text-sm" style={{ color: "var(--color-accent)" }}>
+                          {formatAmount(total, currency)}
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold" style={{ background: "rgba(239,68,68,0.1)", color: "var(--color-loss)", border: "1px solid rgba(239,68,68,0.2)" }}>
+                          spent
+                        </span>
                       </div>
                     </div>
-                    <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
-                      {transactions.map(t => (
-                        <div key={t.id}
-                          className="flex items-center gap-2.5 bg-[#1c1c1c] border border-white/[0.04] rounded-xl px-3 py-2.5 transition-all duration-150 hover:border-white/[0.08] group">
-                          <span className="text-base shrink-0">{CATEGORY_ICONS[t.category] ?? "📌"}</span>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-xs font-medium text-zinc-200">{t.category}</span>
-                              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${MOOD_COLORS[t.mood] ?? "bg-zinc-700 text-zinc-400"}`}>
-                                {t.mood}
-                              </span>
+                    <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
+                      {transactions.map(t => {
+                        const catColor = CATEGORY_COLORS[t.category] ?? "#64748b";
+                        return (
+                          <div key={t.id}
+                            className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-150 group cursor-default"
+                            style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-border)" }}>
+                            {/* Category color dot + icon */}
+                            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-sm"
+                              style={{ background: `${catColor}18`, border: `1px solid ${catColor}30` }}>
+                              {CATEGORY_ICONS[t.category] ?? "📌"}
                             </div>
-                            {t.note && <p className="text-xs text-zinc-600 truncate mt-0.5">{t.note}</p>}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="text-xs font-semibold text-[#F8FAFC]">{t.category}</span>
+                                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${MOOD_COLORS[t.mood] ?? "bg-slate-800 text-slate-400"}`}>
+                                  {t.mood}
+                                </span>
+                              </div>
+                              {t.note && <p className="text-xs text-[#475569] truncate mt-0.5">{t.note}</p>}
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="text-white font-semibold text-sm tabular-nums">{formatAmount(t.amount, currency)}</span>
+                              <button
+                                onClick={() => setTransactions(prev => prev.filter(x => x.id !== t.id))}
+                                aria-label="Remove transaction"
+                                className="w-7 h-7 flex items-center justify-center rounded-lg transition-all hover:text-red-400 hover:bg-red-950/30 opacity-0 group-hover:opacity-100 cursor-pointer text-[#475569]"
+                                style={{}}>
+                                <svg className="w-3 h-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth={1.5}><path d="M1 1l10 10M11 1L1 11"/></svg>
+                              </button>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-white font-semibold text-sm">{formatAmount(t.amount, currency)}</span>
-                            <button
-                              onClick={() => setTransactions(prev => prev.filter(x => x.id !== t.id))}
-                              className="text-zinc-700 text-xs w-7 h-7 flex items-center justify-center rounded-lg transition-all hover:text-red-400 hover:bg-red-900/30 opacity-0 group-hover:opacity-100 cursor-pointer">
-                              ✕
-                            </button>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -312,16 +424,18 @@ export default function Home() {
                 {/* Empty state */}
                 {transactions.length === 0 && (
                   <div className="flex flex-col items-center justify-center py-14 space-y-3 animate-fade-in">
-                    <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-orange-500/10 to-pink-500/10 border border-orange-500/15 flex items-center justify-center">
-                      <span className="text-4xl">💸</span>
+                    <div className="w-20 h-20 rounded-3xl flex items-center justify-center"
+                      style={{ background: "rgba(249,115,22,0.06)", border: "1px solid rgba(249,115,22,0.12)" }}>
+                      <IconWallet className="w-9 h-9 text-orange-500/60" />
                     </div>
-                    <p className="text-zinc-200 font-bold text-base">Your wallet is suspiciously clean</p>
-                    <p className="text-zinc-600 text-sm text-center max-w-[220px] leading-relaxed">
-                      Add an expense above and let the AI roast your financial decisions
+                    <p className="text-[#F8FAFC] font-bold text-base">Your wallet is suspiciously clean</p>
+                    <p className="text-[#475569] text-sm text-center max-w-[220px] leading-relaxed">
+                      Add an expense and let the AI roast your financial decisions
                     </p>
                     <div className="flex gap-2 flex-wrap justify-center mt-1">
                       {["☕ Coffee", "🍕 Food", "🛍️ Shopping"].map(hint => (
-                        <span key={hint} className="text-xs bg-white/[0.04] border border-white/[0.06] text-zinc-500 px-3 py-1 rounded-full">
+                        <span key={hint} className="text-xs px-3 py-1 rounded-full text-[#475569]"
+                          style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)" }}>
                           {hint}
                         </span>
                       ))}
@@ -336,25 +450,30 @@ export default function Home() {
                   </>
                 )}
 
-                {/* Roast button */}
+                {/* Roast CTA */}
                 {transactions.length > 0 && (
                   <button
                     onClick={getRoast}
                     disabled={loading}
-                    className={`w-full bg-gradient-to-r from-orange-500 to-pink-500 text-white font-black text-lg py-4 rounded-2xl shadow-lg shadow-orange-500/20 min-h-[60px] transition-all duration-200 flex items-center justify-center gap-2 ${
+                    className={`w-full bg-gradient-to-r from-orange-500 to-pink-500 text-white font-black text-lg py-4 rounded-2xl min-h-[60px] transition-all duration-200 flex items-center justify-center gap-2 ${
                       loading
                         ? "cursor-not-allowed opacity-70"
-                        : "cursor-pointer hover:from-orange-600 hover:to-pink-600 hover:scale-[1.02] hover:shadow-xl hover:shadow-orange-500/40 active:scale-[0.98] animate-pulse-glow"
-                    }`}>
+                        : "cursor-pointer hover:from-orange-600 hover:to-pink-600 hover:scale-[1.02] hover:shadow-xl active:scale-[0.98] animate-pulse-glow"
+                    }`}
+                    style={loading ? {} : { boxShadow: "0 4px 24px rgba(249,115,22,0.25)" }}>
                     {loading ? (
                       <><svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg> Roasting...</>
-                    ) : "🔥 Roast Me"}
+                    ) : (
+                      <><IconFlame className="w-5 h-5" /> Roast Me</>
+                    )}
                   </button>
                 )}
 
                 {error && (
-                  <div className="bg-red-950/40 border border-red-800/50 text-red-300 rounded-xl p-4 text-sm">
-                    ⚠️ {error}
+                  <div className="flex items-start gap-2.5 rounded-xl p-4 text-sm text-red-300"
+                    style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.2)" }}>
+                    <IconAlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    {error}
                   </div>
                 )}
 
@@ -362,19 +481,21 @@ export default function Home() {
 
                 {showShare && roast && (
                   <div className="space-y-2 animate-slide-up">
-                    <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider">📤 Share Your Roast</h3>
+                    <h3 className="text-xs font-bold text-[#475569] uppercase tracking-wider">Share Your Roast</h3>
                     <ShareCard roast={roast} totalSpend={formatAmount(total, currency)} topCategory={topCategory} />
                   </div>
                 )}
               </div>
             )}
 
+            {/* ── Progress Tab ──────────────────────────────────────────── */}
             {activeTab === "stats" && (
               <div className="animate-fade-in">
                 <StatsTab userId={user.id} transactions={transactions} roastCount={roastCount} />
               </div>
             )}
 
+            {/* ── Savings Tab ───────────────────────────────────────────── */}
             {activeTab === "savings" && (
               <div className="space-y-4 animate-fade-in">
                 <SavingsChallenge userId={user.id} />
@@ -382,6 +503,7 @@ export default function Home() {
               </div>
             )}
 
+            {/* ── Games Tab ─────────────────────────────────────────────── */}
             {activeTab === "games" && (
               <div className="animate-fade-in">
                 <GamesHub userId={user.id} />
@@ -389,9 +511,10 @@ export default function Home() {
             )}
           </div>
 
-          {/* ── Bottom Tab Bar ─────────────────────────────────────────────── */}
+          {/* ── Bottom Nav — Floating Pill Style ──────────────────────────── */}
           <div className="fixed bottom-0 left-0 right-0 z-50">
-            <div className="bg-[#0a0a0a]/95 backdrop-blur-xl border-t border-white/[0.06] px-2 py-2 safe-area-pb">
+            <div className="px-3 py-2 safe-area-pb"
+              style={{ background: "rgba(2,6,23,0.92)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", borderTop: "1px solid var(--color-border)" }}>
               <div className="max-w-2xl mx-auto flex gap-1">
                 {TABS.map(tab => {
                   const isActive = activeTab === tab.key;
@@ -400,18 +523,21 @@ export default function Home() {
                       key={tab.key}
                       ref={el => { tabRefs.current[tab.key] = el; }}
                       onClick={() => switchTab(tab.key)}
-                      className={`relative flex-1 flex flex-col items-center gap-0.5 py-2 rounded-xl min-h-[56px] transition-all duration-200 cursor-pointer active:scale-95 ${
-                        isActive ? "text-orange-400" : "text-zinc-600 hover:text-zinc-400"
+                      aria-label={tab.label}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`relative flex-1 flex flex-col items-center gap-1 py-2.5 rounded-2xl min-h-[56px] transition-all duration-200 cursor-pointer active:scale-95 ${
+                        isActive ? "text-orange-400" : "text-[#475569] hover:text-[#94A3B8]"
                       }`}
                     >
-                      {/* Pill background for active tab */}
+                      {/* Active pill background */}
                       {isActive && (
-                        <span className="absolute inset-0 bg-orange-500/10 border border-orange-500/20 rounded-xl transition-all duration-300" />
+                        <span className="absolute inset-0 rounded-2xl transition-all duration-300"
+                          style={{ background: "rgba(249,115,22,0.08)", border: "1px solid rgba(249,115,22,0.18)" }} />
                       )}
-                      <span className={`text-xl relative z-10 transition-transform duration-200 ${isActive ? "scale-110" : "scale-100"}`}>
-                        {tab.emoji}
+                      <span className={`relative z-10 transition-transform duration-200 ${isActive ? "scale-110" : "scale-100"}`}>
+                        <tab.Icon className="w-5 h-5" />
                       </span>
-                      <span className={`text-[11px] font-semibold tracking-wide relative z-10 ${isActive ? "text-orange-400" : "text-zinc-600"}`}>
+                      <span className={`text-[10px] font-semibold tracking-wide relative z-10 transition-colors duration-200 ${isActive ? "text-orange-400" : "text-[#475569]"}`}>
                         {tab.label}
                       </span>
                     </button>

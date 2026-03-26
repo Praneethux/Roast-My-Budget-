@@ -4,28 +4,61 @@
 
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
 
+/* ─────────────────────────────────────────────────────────────────
+   FINTECH DESIGN SYSTEM — ui-ux-pro-max
+   Style: Dark Mode OLED  |  Palette: Financial Dashboard
+   Colors: #020617 bg · #0F172A surface · #1E293B surface-2
+           #22C55E gain · #EF4444 loss · #F97316 brand accent
+   Font: Inter (Minimal Swiss pairing — dashboards/analytics)
+───────────────────────────────────────────────────────────────── */
+
 /* ── Design tokens ── */
 :root {
+  /* Easing */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --color-surface: #141414;
-  --color-surface-2: #1c1c1c;
-  --color-border: rgba(255, 255, 255, 0.06);
-  --color-border-strong: rgba(255, 255, 255, 0.12);
-  --color-accent: #f97316;
+  --ease-in-out:   cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Fintech OLED palette */
+  --color-bg:         #020617;
+  --color-surface:    #0F172A;
+  --color-surface-2:  #1E293B;
+  --color-surface-3:  #334155;
+  --color-border:     rgba(255, 255, 255, 0.06);
+  --color-border-mid: rgba(255, 255, 255, 0.10);
+  --color-border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Text */
+  --color-text:       #F8FAFC;
+  --color-text-2:     #94A3B8;
+  --color-text-3:     #475569;
+
+  /* Financial semantic */
+  --color-gain:   #22C55E;
+  --color-loss:   #EF4444;
+  --color-warn:   #F59E0B;
+  --color-accent: #F97316;
+  --color-accent-pink: #EC4899;
+
+  /* Shadows */
+  --shadow-card: 0 1px 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-raised: 0 1px 0 rgba(255,255,255,0.06), 0 8px 32px rgba(0,0,0,0.6);
+  --shadow-glow-accent: 0 0 20px rgba(249,115,22,0.25);
 }
 
 body {
   font-family: "Inter", system-ui, sans-serif;
-  background-color: #0a0a0a;
+  background-color: var(--color-bg);
+  color: var(--color-text);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   -webkit-overflow-scrolling: touch;
+  line-height: 1.5;
 }
 
+/* ── Safe area ── */
 .safe-area-pb {
   padding-bottom: env(safe-area-inset-bottom, 8px);
 }
@@ -34,7 +67,23 @@ body {
 * { scroll-behavior: smooth; }
 ::-webkit-scrollbar { width: 3px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 99px; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+
+/* ── Focus ring (WCAG AA) ── */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ── Financial number micro-animation ──
+   Usage: <span class="num-tick">{value}</span>
+   Triggers a subtle scale+fade on mount  */
+@keyframes numTick {
+  0%   { opacity: 0.4; transform: translateY(4px) scale(0.96); }
+  100% { opacity: 1;   transform: translateY(0)   scale(1); }
+}
+.num-tick { animation: numTick 0.25s var(--ease-out-expo) both; }
 
 /* ── Skeleton shimmer ── */
 @keyframes shimmer {
@@ -42,15 +91,15 @@ body {
   100% { background-position:  200% center; }
 }
 .skeleton {
-  background: linear-gradient(90deg, #1c1c1c 25%, #2a2a2a 50%, #1c1c1c 75%);
+  background: linear-gradient(90deg,
+    var(--color-surface) 25%,
+    var(--color-surface-2) 50%,
+    var(--color-surface) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;
   border-radius: 12px;
 }
-.skeleton-text {
-  height: 12px;
-  border-radius: 6px;
-}
+.skeleton-text { height: 12px; border-radius: 6px; }
 
 /* ── Memory card 3-D flip ── */
 .card-scene {
@@ -64,9 +113,7 @@ body {
   width: 100%;
   height: 100%;
 }
-.card-flipped .card-inner {
-  transform: rotateY(180deg);
-}
+.card-flipped .card-inner { transform: rotateY(180deg); }
 .card-front,
 .card-back {
   backface-visibility: hidden;
@@ -79,8 +126,41 @@ body {
   justify-content: center;
   border-radius: 12px;
 }
-.card-back {
-  transform: rotateY(180deg);
+.card-back { transform: rotateY(180deg); }
+
+/* ── Fintech surface card ──
+   Monzo/Revolut style: inner highlight top edge + deep shadow */
+.fintech-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  border-radius: 16px;
+}
+.fintech-card-raised {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-mid);
+  box-shadow: var(--shadow-raised);
+  border-radius: 16px;
+}
+
+/* ── Gain / loss badge ── */
+.badge-gain {
+  background: rgba(34,197,94,0.12);
+  color: #22C55E;
+  border: 1px solid rgba(34,197,94,0.25);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-loss {
+  background: rgba(239,68,68,0.12);
+  color: #EF4444;
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 /* ── Splash screen ── */
@@ -89,11 +169,11 @@ body {
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 @keyframes splashDotsIn {
-  0%   { opacity: 0; }
-  60%  { opacity: 1; }
+  0%  { opacity: 0; }
+  60% { opacity: 1; }
 }
-.splash-logo  { animation: splashLogoIn  0.6s var(--ease-out-expo) 0.1s both; }
-.splash-dots  { animation: splashDotsIn  0.4s ease 0.7s both; }
+.splash-logo { animation: splashLogoIn 0.6s var(--ease-out-expo) 0.1s both; }
+.splash-dots { animation: splashDotsIn 0.4s ease 0.7s both; }
 
 /* ── Tab micro-bounce ── */
 @keyframes tabBounce {
@@ -102,33 +182,32 @@ body {
   65%  { transform: scale(0.92); }
   100% { transform: scale(1); }
 }
-.tab-bounce {
-  animation: tabBounce 0.32s var(--ease-out-expo);
-}
+.tab-bounce { animation: tabBounce 0.32s var(--ease-out-expo); }
 
-/* ── Premium card glow on hover ── */
+/* ── Pulse glow for CTA button ── */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(249,115,22,0); }
+  50%       { box-shadow: 0 0 20px 4px rgba(249,115,22,0.25); }
+}
+.animate-pulse-glow { animation: pulseGlow 2.5s ease-in-out infinite; }
+
+/* ── Card hover glow ── */
 .card-hover-glow {
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 .card-hover-glow:hover {
-  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.25), 0 8px 32px rgba(249, 115, 22, 0.08);
+  box-shadow: 0 0 0 1px rgba(249,115,22,0.2), 0 8px 32px rgba(249,115,22,0.06);
+  border-color: rgba(249,115,22,0.2) !important;
 }
 
-/* ── Pulse glow for Roast Me button ── */
-@keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(249,115,22,0); }
-  50%       { box-shadow: 0 0 20px 4px rgba(249,115,22,0.35); }
-}
-.animate-pulse-glow { animation: pulseGlow 2.5s ease-in-out infinite; }
-
-/* ── Shared entrance animations ── */
+/* ── Entrance animations ── */
 @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes scaleIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
 
-.animate-fade-in  { animation: fadeIn  0.3s ease both; }
-.animate-slide-up { animation: slideUp 0.35s var(--ease-out-expo) both; }
-.animate-scale-in { animation: scaleIn 0.3s var(--ease-out-expo) both; }
+.animate-fade-in  { animation: fadeIn  0.25s ease both; }
+.animate-slide-up { animation: slideUp 0.3s var(--ease-out-expo) both; }
+.animate-scale-in { animation: scaleIn 0.25s var(--ease-out-expo) both; }
 
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
