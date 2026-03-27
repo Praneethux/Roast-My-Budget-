@@ -139,9 +139,8 @@ export default function GamesHub({ userId }: Props) {
         </span>
       </div>
 
-      {/* Progress card — fintech style */}
-      <div className="rounded-2xl p-5 space-y-4"
-        style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)", boxShadow: "var(--shadow-card)" }}>
+      {/* Progress card */}
+      <div className="gcard p-5 space-y-4">
         <div className="flex justify-between items-center">
           <p className="text-[#94A3B8] text-xs font-medium">Savings challenges completed</p>
           <span className="num-tick font-black text-sm" style={{ color: "var(--color-accent)" }}>
@@ -185,17 +184,12 @@ export default function GamesHub({ userId }: Props) {
             <button key={game.key}
               onClick={() => isUnlocked && setActiveGame(game.key)}
               disabled={!isUnlocked}
-              className={`relative rounded-2xl p-4 text-left space-y-3 transition-all duration-200 ${
+              className={`gcard relative p-4 text-left space-y-3 transition-all duration-200 ${
                 isUnlocked
-                  ? "hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer"
+                  ? "hover:-translate-y-1 hover:ring-glow-orange active:translate-y-0 active:scale-[0.98] cursor-pointer"
                   : "cursor-not-allowed"
               }`}
-              style={{
-                background: "var(--color-surface)",
-                border: `1px solid ${isUnlocked ? "var(--color-border-mid)" : "var(--color-border)"}`,
-                boxShadow: "var(--shadow-card)",
-                opacity: isUnlocked ? 1 : 0.45,
-              }}>
+              style={{ opacity: isUnlocked ? 1 : 0.4 }}>
 
               {/* Status badge */}
               <div className={`absolute top-3 right-3 flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -223,8 +217,11 @@ export default function GamesHub({ userId }: Props) {
                 </div>
               )}
 
-              {/* Game emoji (data content — emoji OK) */}
-              <span className="text-3xl">{game.emoji}</span>
+              {/* Game emoji with glow bg */}
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl"
+                style={{ background: isUnlocked ? "rgba(249,115,22,0.10)" : "rgba(255,255,255,0.03)", border: isUnlocked ? "1px solid rgba(249,115,22,0.18)" : "1px solid rgba(255,255,255,0.05)" }}>
+                {game.emoji}
+              </div>
 
               <div>
                 <p className="font-bold text-sm text-[#F8FAFC]">{game.name}</p>

@@ -231,8 +231,7 @@ export default function StatsTab({ userId, transactions, roastCount }: Props) {
   return (
     <div className="space-y-4">
       {/* ── Level / XP header ─────────────────────────────────────────── */}
-      <div className="rounded-2xl p-5 space-y-4"
-        style={{ background: S.surface, border: `1px solid ${S.borderMid}`, boxShadow: S.card }}>
+      <div className="gcard p-5 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: S.subtle }}>
@@ -279,8 +278,7 @@ export default function StatsTab({ userId, transactions, roastCount }: Props) {
 
       {/* ── Badges ────────────────────────────────────────────────────── */}
       {activeView === "badges" && (
-        <div className="rounded-2xl p-4 space-y-3"
-          style={{ background: S.surface, border: `1px solid ${S.border}`, boxShadow: S.card }}>
+        <div className="gcard p-4 space-y-3">
           <div className="flex justify-between items-center">
             <h2 className="font-bold text-white text-sm tracking-tight">Badge Collection</h2>
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full"
@@ -294,14 +292,18 @@ export default function StatsTab({ userId, transactions, roastCount }: Props) {
               const earnedAt = badgeDateMap[badge.key];
               return (
                 <div key={badge.key}
-                  className="rounded-xl p-3 flex items-center gap-2.5 transition-all duration-200"
+                  className={`rounded-xl p-3 flex items-center gap-2.5 transition-all duration-200 ${earned ? "animate-slide-up" : ""}`}
                   style={{
-                    background: earned ? "rgba(249,115,22,0.06)" : S.surface2,
-                    border: `1px solid ${earned ? "rgba(249,115,22,0.2)" : S.border}`,
-                    opacity: earned ? 1 : 0.45,
+                    background: earned ? "linear-gradient(135deg, rgba(249,115,22,0.08), rgba(236,72,153,0.04))" : "rgba(255,255,255,0.02)",
+                    border: `1px solid ${earned ? "rgba(249,115,22,0.22)" : "rgba(255,255,255,0.05)"}`,
+                    opacity: earned ? 1 : 0.4,
                     filter: earned ? "none" : "grayscale(1)",
+                    boxShadow: earned ? "0 0 16px rgba(249,115,22,0.06)" : "none"
                   }}>
-                  <span className="text-2xl shrink-0">{badge.emoji}</span>
+                  <div className={`text-2xl shrink-0 w-10 h-10 rounded-xl flex items-center justify-center ${earned ? "" : ""}`}
+                    style={{ background: earned ? "rgba(249,115,22,0.10)" : "rgba(255,255,255,0.03)" }}>
+                    {badge.emoji}
+                  </div>
                   <div className="space-y-0.5 min-w-0">
                     <p className="text-xs font-bold leading-tight truncate" style={{ color: S.text }}>{badge.name}</p>
                     <p className="text-[10px] leading-snug line-clamp-2" style={{ color: S.subtle }}>
@@ -322,8 +324,7 @@ export default function StatsTab({ userId, transactions, roastCount }: Props) {
 
       {/* ── Weekly Score ──────────────────────────────────────────────── */}
       {activeView === "score" && (
-        <div className="rounded-2xl p-5 space-y-5"
-          style={{ background: S.surface, border: `1px solid ${S.border}`, boxShadow: S.card }}>
+        <div className="gcard p-5 space-y-5">
           <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
             {/* Circular gauge — fintech style */}
             <div className="relative w-32 h-32 shrink-0">
