@@ -18,6 +18,7 @@ export default function TransactionForm({ onAdd }: Props) {
   const [mood, setMood] = useState<Mood>("happy");
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [amountError, setAmountError] = useState("");
 
   function handleAmountChange(e: React.ChangeEvent<HTMLInputElement>) {
     const raw = e.target.value;
@@ -32,7 +33,11 @@ export default function TransactionForm({ onAdd }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!amount || isNaN(Number(amount)) || Number(amount) <= 0) return;
+    if (!amount || isNaN(Number(amount)) || Number(amount) <= 0) {
+      setAmountError("Enter a valid amount greater than 0");
+      return;
+    }
+    setAmountError("");
     setSubmitting(true);
     await new Promise(r => setTimeout(r, 160));
     onAdd({
@@ -96,14 +101,16 @@ export default function TransactionForm({ onAdd }: Props) {
               type="text"
               inputMode="decimal"
               value={amount}
-              onChange={handleAmountChange}
+              onChange={e => { handleAmountChange(e); if (amountError) setAmountError(""); }}
               onBlur={handleAmountBlur}
               placeholder="0.00"
-              required
               tabIndex={1}
-              className="w-full bg-[#1c1c1c] border border-white/[0.08] hover:border-white/[0.14] text-white rounded-xl pl-7 pr-3 py-2.5 text-sm outline-none min-h-[44px] transition-all duration-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+              className={`w-full bg-[#1c1c1c] border hover:border-white/[0.14] text-white rounded-xl pl-7 pr-3 py-2.5 text-sm outline-none min-h-[44px] transition-all duration-200 focus:ring-2 ${
+                amountError ? "border-red-500 focus:border-red-500 focus:ring-red-500/20" : "border-white/[0.08] focus:border-orange-500 focus:ring-orange-500/20"
+              }`}
             />
           </div>
+          {amountError && <p className="text-red-400 text-xs mt-1">{amountError}</p>}
         </div>
       </div>
 

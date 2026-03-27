@@ -260,7 +260,7 @@ function HomeInner() {
   }
 
   async function getRoast() {
-    if (transactions.length === 0) return;
+    if (transactions.length === 0) { setError("Add at least one transaction before getting roasted."); return; }
     setLoading(true); setError(""); setRoast(""); setShowShare(false);
     try {
       const res = await fetch("/api/roast", {

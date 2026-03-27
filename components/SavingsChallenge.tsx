@@ -60,12 +60,14 @@ export default function SavingsChallenge({ userId }: { userId: string }) {
   const [goalAmt, setGoalAmt] = useState("");
   const [deadline, setDeadline] = useState("");
   const [adding, setAdding] = useState(false);
+  const [goalFormError, setGoalFormError] = useState("");
 
   // New friend challenge form
   const [fcGoalName, setFcGoalName] = useState("");
   const [fcTarget, setFcTarget] = useState("");
   const [fcDeadline, setFcDeadline] = useState("");
   const [creatingFC, setCreatingFC] = useState(false);
+  const [fcFormError, setFcFormError] = useState("");
   const [newChallengeToken, setNewChallengeToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -100,7 +102,10 @@ export default function SavingsChallenge({ userId }: { userId: string }) {
   // ── Personal goal CRUD ────────────────────────────────────────────────────
   async function addGoal(e: React.FormEvent) {
     e.preventDefault();
-    if (!title || !goalAmt) return;
+    if (!title.trim()) { setGoalFormError("Goal name is required"); return; }
+    const amt = parseFloat(goalAmt);
+    if (!goalAmt || isNaN(amt) || amt <= 0) { setGoalFormError("Enter a valid goal amount"); return; }
+    setGoalFormError("");
     setAdding(true);
     await supabase.from("savings_challenges").insert({
       user_id: userId, title, goal_amount: parseFloat(goalAmt), deadline: deadline || null,
@@ -129,7 +134,11 @@ export default function SavingsChallenge({ userId }: { userId: string }) {
   // ── Friend challenge CRUD ─────────────────────────────────────────────────
   async function createFriendChallenge(e: React.FormEvent) {
     e.preventDefault();
-    if (!fcGoalName || !fcTarget || !fcDeadline) return;
+    if (!fcGoalName.trim()) { setFcFormError("Challenge name is required"); return; }
+    const amt = parseFloat(fcTarget);
+    if (!fcTarget || isNaN(amt) || amt <= 0) { setFcFormError("Enter a valid target amount"); return; }
+    if (!fcDeadline) { setFcFormError("Set a deadline for the challenge"); return; }
+    setFcFormError("");
     setCreatingFC(true);
     const token = "SAVE-" + nanoid(8).toUpperCase();
     const { error } = await supabase.from("friend_savings_challenges").insert({
@@ -255,6 +264,7 @@ export default function SavingsChallenge({ userId }: { userId: string }) {
               <input type="date" value={deadline} onChange={e => setDeadline(e.target.value)}
                 className="bg-[#141414] border border-white/[0.08] focus:border-orange-500 text-white rounded-xl px-3 py-2.5 text-sm outline-none min-h-[44px] transition-all" />
             </div>
+            {goalFormError && <p className="text-red-400 text-xs -mt-1">{goalFormError}</p>}
             <button type="submit" disabled={adding}
               className={`w-full bg-orange-500 text-white font-bold py-2.5 rounded-xl text-sm transition-all duration-200 ${
                 adding ? "opacity-60 cursor-not-allowed" : "cursor-pointer hover:bg-orange-600 hover:scale-[1.02] active:scale-95"
@@ -386,6 +396,7 @@ export default function SavingsChallenge({ userId }: { userId: string }) {
                 className="bg-[#141414] border border-white/[0.08] focus:border-pink-500 text-white rounded-xl px-3 py-2.5 text-sm outline-none min-h-[44px] transition-all"
                 required />
             </div>
+            {fcFormError && <p className="text-red-400 text-xs -mt-1">{fcFormError}</p>}
             <button type="submit" disabled={creatingFC}
               className={`w-full bg-gradient-to-r from-pink-500 to-orange-500 text-white font-bold py-2.5 rounded-xl text-sm transition-all duration-200 ${
                 creatingFC ? "opacity-60 cursor-not-allowed" : "cursor-pointer hover:from-pink-400 hover:to-orange-400 hover:scale-[1.02] active:scale-95"
