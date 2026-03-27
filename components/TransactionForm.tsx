@@ -3,27 +3,21 @@ import ReceiptScanner from "./ReceiptScanner";
 import { useState } from "react";
 import { Mood, Transaction } from "@/lib/types";
 import MoodSelector from "./MoodSelector";
+import { useCurrency } from "@/context/CurrencyContext";
 
 const CATEGORIES = ["Food", "Coffee", "Shopping", "Entertainment", "Transport", "Subscriptions", "Health", "Other"];
 
-const CURRENCY_SYMBOLS: Record<string, string> = {
-  USD: "$", GBP: "£", EUR: "€", CAD: "C$", AUD: "A$",
-  JPY: "¥", INR: "₹", BRL: "R$", MXN: "MX$", SGD: "S$",
-};
-
 interface Props {
   onAdd: (t: Transaction) => void;
-  currency?: string;
 }
 
-export default function TransactionForm({ onAdd, currency = "USD" }: Props) {
+export default function TransactionForm({ onAdd }: Props) {
+  const { symbol } = useCurrency();
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [amount, setAmount] = useState("");
   const [mood, setMood] = useState<Mood>("happy");
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  const symbol = CURRENCY_SYMBOLS[currency] ?? currency;
 
   function handleAmountChange(e: React.ChangeEvent<HTMLInputElement>) {
     const raw = e.target.value;

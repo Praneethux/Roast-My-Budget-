@@ -1,11 +1,12 @@
 "use client";
 import { useState, useMemo } from "react";
 import { Transaction } from "@/lib/types";
-import { formatAmount } from "@/lib/currencies";
+import { useCurrency } from "@/context/CurrencyContext";
 
-interface Props{transactions:Transaction[];currency:string;}
+interface Props{transactions:Transaction[];}
 
-export default function SpendingChart({transactions,currency}:Props){
+export default function SpendingChart({transactions}:Props){
+  const { currency, formatAmount } = useCurrency();
   const [view,setView]=useState<"daily"|"weekly">("daily");
 
   const {bars,labels,maxVal,total,prevTotal}=useMemo(()=>{
@@ -51,7 +52,7 @@ export default function SpendingChart({transactions,currency}:Props){
       <div className="flex justify-between items-center">
         <div>
           <p className="text-zinc-400 text-xs">Total this week</p>
-          <p className="text-white font-black">{formatAmount(total,currency)}</p>
+          <p className="text-white font-black">{formatAmount(total)}</p>
         </div>
         {prevTotal>0&&(
           <div className={`text-xs font-bold px-2 py-1 rounded-lg ${pct>0?"bg-red-500/20 text-red-400":"bg-green-500/20 text-green-400"}`}>

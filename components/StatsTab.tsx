@@ -9,6 +9,7 @@ import {
   calculateWeeklyScore,
   getScoreLabel,
 } from "@/lib/gamification";
+import { useCurrency } from "@/context/CurrencyContext";
 
 interface Props {
   userId: string;
@@ -40,6 +41,7 @@ const NEGATIVE_MOODS: Array<Transaction["mood"]> = [
 type View = "badges" | "score";
 
 export default function StatsTab({ userId, transactions, roastCount }: Props) {
+  const { formatAmount } = useCurrency();
   const [earnedKeys, setEarnedKeys] = useState<Set<string>>(new Set());
   const [badgeRecords, setBadgeRecords] = useState<StoredBadge[]>([]);
   const [newBadge, setNewBadge] = useState<BadgeDef | null>(null);
@@ -346,7 +348,7 @@ export default function StatsTab({ userId, transactions, roastCount }: Props) {
                 <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
                   <span className="text-xs px-2 py-0.5 rounded-full font-semibold"
                     style={{ background: "rgba(239,68,68,0.1)", color: "#ef4444", border: "1px solid rgba(239,68,68,0.2)" }}>
-                    ${totalSpend.toFixed(2)} spent
+                    {formatAmount(totalSpend)} spent
                   </span>
                   <span className="text-xs px-2 py-0.5 rounded-full"
                     style={{ background: S.surface2, color: S.muted, border: `1px solid ${S.border}` }}>
@@ -383,7 +385,7 @@ export default function StatsTab({ userId, transactions, roastCount }: Props) {
                           {pastEmoji} {s.score}/100
                         </p>
                       </div>
-                      <p className="text-[11px] tabular-nums" style={{ color: S.muted }}>${s.total_spend.toFixed(0)}</p>
+                      <p className="text-[11px] tabular-nums" style={{ color: S.muted }}>{formatAmount(s.total_spend)}</p>
                     </div>
                   );
                 })}

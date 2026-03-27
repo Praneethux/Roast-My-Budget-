@@ -2,7 +2,6 @@
 import { useState, useEffect, useRef } from "react";
 import { createClient } from "@/lib/supabase";
 import { Transaction, RoastInput } from "@/lib/types";
-import { formatAmount } from "@/lib/currencies";
 import TransactionForm from "@/components/TransactionForm";
 import RoastDisplay from "@/components/RoastDisplay";
 import NotificationBell from "@/components/NotificationBell";
@@ -14,6 +13,7 @@ import GamesHub from "@/components/GamesHub";
 import AICoach from "@/components/AICoach";
 import SpendingChart from "@/components/SpendingChart";
 import FriendChallenge from "@/components/FriendChallenge";
+import { CurrencyProvider, useCurrency } from "@/context/CurrencyContext";
 import type { User } from "@supabase/supabase-js";
 
 /* ── SVG icon set (Heroicons-style 24px) ─────────────────────────────────── */
@@ -88,6 +88,66 @@ function IconAlertTriangle({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
+function IconGear({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+    </svg>
+  );
+}
+
+/* ── Settings sheet (currency picker) ────────────────────────────────── */
+function SettingsSheet({ onClose }: { onClose: () => void }) {
+  const { currency, setCurrency } = useCurrency();
+  return (
+    <>
+      {/* Backdrop */}
+      <div
+        className="fixed inset-0 z-[200] bg-black/60"
+        style={{ backdropFilter: "blur(4px)" }}
+        onClick={onClose}
+        aria-hidden
+      />
+      {/* Sheet */}
+      <div
+        className="fixed bottom-0 left-0 right-0 z-[201] rounded-t-3xl px-5 pt-5 pb-10 space-y-5 animate-slide-up"
+        style={{ background: "var(--color-surface)", border: "1px solid var(--color-border-mid)", boxShadow: "var(--shadow-raised)" }}
+      >
+        {/* Handle */}
+        <div className="mx-auto w-10 h-1 rounded-full" style={{ background: "var(--color-surface-3)" }} />
+
+        <div className="flex items-center justify-between">
+          <h2 className="font-black text-white text-base">Settings</h2>
+          <button
+            onClick={onClose}
+            aria-label="Close settings"
+            className="w-8 h-8 flex items-center justify-center rounded-xl text-[#94A3B8] hover:text-white transition-colors cursor-pointer"
+            style={{ background: "var(--color-surface-2)" }}>
+            <svg className="w-4 h-4" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth={1.5}>
+              <path d="M1 1l10 10M11 1L1 11"/>
+            </svg>
+          </button>
+        </div>
+
+        {/* Currency */}
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-text-3)" }}>
+            Currency
+          </p>
+          <CurrencySelector
+            value={currency}
+            onChange={setCurrency}
+          />
+          <p className="text-xs" style={{ color: "var(--color-text-3)" }}>
+            Used across all tabs — amounts, charts, and savings goals.
+          </p>
+        </div>
+      </div>
+    </>
+  );
+}
+
 /* ── Tab definition ──────────────────────────────────────────────────────── */
 const TABS = [
   { key: "roast",   Icon: IconFlame,    label: "Roast"    },
@@ -140,7 +200,8 @@ function buildRoastInput(transactions: Transaction[], currency: string): RoastIn
   };
 }
 
-export default function Home() {
+function HomeInner() {
+  const { currency, formatAmount } = useCurrency();
   const [user, setUser] = useState<User | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -148,7 +209,6 @@ export default function Home() {
   const [authError, setAuthError] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [currency, setCurrency] = useState("USD");
   const [roast, setRoast] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -156,6 +216,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<Tab>("roast");
   const [prevTab, setPrevTab] = useState<Tab>("roast");
   const [showShare, setShowShare] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<Event | null>(null);
   const [splashDone, setSplashDone] = useState(false);
   const [splashFading, setSplashFading] = useState(false);
@@ -172,14 +233,7 @@ export default function Home() {
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
     supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null));
     window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); setInstallPrompt(e); });
-    const saved = localStorage.getItem("currency");
-    if (saved) setCurrency(saved);
   }, []);
-
-  function handleCurrencyChange(code: string) {
-    setCurrency(code);
-    localStorage.setItem("currency", code);
-  }
 
   function switchTab(key: Tab) {
     if (key === activeTab) return;
@@ -346,6 +400,13 @@ export default function Home() {
                   </button>
                 )}
                 <NotificationBell userId={user.id} />
+                <button
+                  onClick={() => setShowSettings(true)}
+                  aria-label="Settings"
+                  className="flex items-center justify-center w-9 h-9 rounded-xl text-[#94A3B8] transition-all duration-200 hover:text-white hover:scale-105 active:scale-95 cursor-pointer"
+                  style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)" }}>
+                  <IconGear className="w-4 h-4" />
+                </button>
                 <button onClick={handleSignOut}
                   className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-xl text-[#94A3B8] transition-all duration-200 hover:text-red-300 hover:scale-105 active:scale-95 cursor-pointer min-h-[36px]"
                   style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)" }}>
@@ -358,15 +419,8 @@ export default function Home() {
             {/* ── Roast Tab ───────────────────────────────────────────────── */}
             {activeTab === "roast" && (
               <div className="space-y-4 animate-fade-in">
-                {/* Currency bar */}
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#475569]">Currency:</span>
-                  <CurrencySelector value={currency} onChange={handleCurrencyChange} />
-                </div>
-
                 <TransactionForm
                   onAdd={t => { setTransactions(prev => [t, ...prev]); setRoast(""); setShowShare(false); }}
-                  currency={currency}
                 />
 
                 {/* Transaction list */}
@@ -376,7 +430,7 @@ export default function Home() {
                       <h2 className="font-bold text-white text-sm tracking-tight">This Session</h2>
                       <div className="flex items-center gap-1.5">
                         <span className="num-tick font-bold text-sm" style={{ color: "var(--color-accent)" }}>
-                          {formatAmount(total, currency)}
+                          {formatAmount(total)}
                         </span>
                         <span className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold" style={{ background: "rgba(239,68,68,0.1)", color: "var(--color-loss)", border: "1px solid rgba(239,68,68,0.2)" }}>
                           spent
@@ -405,7 +459,7 @@ export default function Home() {
                               {t.note && <p className="text-xs text-[#475569] truncate mt-0.5">{t.note}</p>}
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="text-white font-semibold text-sm tabular-nums">{formatAmount(t.amount, currency)}</span>
+                              <span className="text-white font-semibold text-sm tabular-nums">{formatAmount(t.amount)}</span>
                               <button
                                 onClick={() => setTransactions(prev => prev.filter(x => x.id !== t.id))}
                                 aria-label="Remove transaction"
@@ -446,7 +500,7 @@ export default function Home() {
                 {transactions.length > 0 && (
                   <>
                     <AICoach transactions={transactions} userId={user.id} />
-                    <SpendingChart transactions={transactions} currency={currency} />
+                    <SpendingChart transactions={transactions} />
                   </>
                 )}
 
@@ -482,7 +536,7 @@ export default function Home() {
                 {showShare && roast && (
                   <div className="space-y-2 animate-slide-up">
                     <h3 className="text-xs font-bold text-[#475569] uppercase tracking-wider">Share Your Roast</h3>
-                    <ShareCard roast={roast} totalSpend={formatAmount(total, currency)} topCategory={topCategory} />
+                    <ShareCard roast={roast} totalSpend={formatAmount(total)} topCategory={topCategory} />
                   </div>
                 )}
               </div>
@@ -548,6 +602,30 @@ export default function Home() {
           </div>
         </main>
       )}
+
+      {/* ── Settings sheet (portal-like, always rendered at top level) ── */}
+      {user && showSettings && (
+        <SettingsSheet onClose={() => setShowSettings(false)} />
+      )}
     </>
+  );
+}
+
+/* ── Root export — wraps everything with CurrencyProvider ─────────────── */
+export default function Home() {
+  const [userId, setUserId] = useState<string | null>(null);
+  const supabase = createClient();
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null));
+    supabase.auth.onAuthStateChange((_e, session) =>
+      setUserId(session?.user?.id ?? null)
+    );
+  }, []);
+
+  return (
+    <CurrencyProvider userId={userId}>
+      <HomeInner />
+    </CurrencyProvider>
   );
 }
