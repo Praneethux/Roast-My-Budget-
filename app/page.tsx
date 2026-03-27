@@ -13,6 +13,7 @@ import GamesHub from "@/components/GamesHub";
 import AICoach from "@/components/AICoach";
 import SpendingChart from "@/components/SpendingChart";
 import FriendChallenge from "@/components/FriendChallenge";
+import NotificationPrompt from "@/components/NotificationPrompt";
 import { CurrencyProvider, useCurrency } from "@/context/CurrencyContext";
 import type { User } from "@supabase/supabase-js";
 
@@ -213,6 +214,7 @@ function HomeInner() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [roastCount, setRoastCount] = useState(0);
+  const [showNotifPrompt, setShowNotifPrompt] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("roast");
   const [prevTab, setPrevTab] = useState<Tab>("roast");
   const [showShare, setShowShare] = useState(false);
@@ -270,7 +272,14 @@ function HomeInner() {
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       setRoast(data.roast);
-      setRoastCount(prev => prev + 1);
+      setRoastCount(prev => {
+        const next = prev + 1;
+        // Show notification prompt after first roast (if not already subscribed / dismissed)
+        if (next === 1 && "Notification" in window && Notification.permission === "default") {
+          setShowNotifPrompt(true);
+        }
+        return next;
+      });
       setShowShare(true);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -537,6 +546,12 @@ function HomeInner() {
                   <div className="space-y-2 animate-slide-up">
                     <h3 className="text-xs font-bold text-[#475569] uppercase tracking-wider">Share Your Roast</h3>
                     <ShareCard roast={roast} totalSpend={formatAmount(total)} topCategory={topCategory} />
+                  </div>
+                )}
+
+                {showNotifPrompt && (
+                  <div className="animate-slide-up">
+                    <NotificationPrompt onDismiss={() => setShowNotifPrompt(false)} />
                   </div>
                 )}
               </div>
