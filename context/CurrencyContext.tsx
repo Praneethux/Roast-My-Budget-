@@ -26,10 +26,21 @@ interface CurrencyContextValue {
 /* ── Context ────────────────────────────────────────────────────────────── */
 const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 
+const DEFAULT_VALUE: CurrencyContextValue = (() => {
+  const obj = getCurrency("USD");
+  return {
+    currency: "USD",
+    setCurrency: async () => {},
+    currencyObj: obj,
+    symbol: obj.symbol,
+    formatAmount: (amount: number) => libFormatAmount(amount, "USD"),
+  };
+})();
+
 export function useCurrency(): CurrencyContextValue {
   const ctx = useContext(CurrencyContext);
-  if (!ctx) throw new Error("useCurrency must be used inside <CurrencyProvider>");
-  return ctx;
+  // Return safe defaults during hydration/cascade instead of throwing
+  return ctx ?? DEFAULT_VALUE;
 }
 
 /* ── Provider ───────────────────────────────────────────────────────────── */
