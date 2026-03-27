@@ -216,3 +216,222 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────────
+   PREMIUM VISUAL LAYER — World-class app aesthetics
+   Gradient borders · Aurora mesh · Glass cards · Depth system
+───────────────────────────────────────────────────────────────── */
+
+/* ── Aurora animated mesh background ── */
+@keyframes auroraFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+  33%  { transform: translate(30px, -40px) scale(1.08); opacity: 0.8; }
+  66%  { transform: translate(-20px, 25px) scale(0.95); opacity: 0.5; }
+}
+@keyframes auroraFloat2 {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+  40%  { transform: translate(-40px, 30px) scale(1.1); opacity: 0.7; }
+  70%  { transform: translate(25px, -20px) scale(0.93); opacity: 0.35; }
+}
+@keyframes auroraFloat3 {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+  50%  { transform: translate(20px, 40px) scale(1.06); opacity: 0.55; }
+}
+
+.aurora-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+}
+.aurora-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(249,115,22,0.18) 0%, transparent 70%);
+  top: -15%; left: -10%;
+  animation: auroraFloat 12s ease-in-out infinite;
+}
+.aurora-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(236,72,153,0.12) 0%, transparent 70%);
+  bottom: -10%; right: -10%;
+  animation: auroraFloat2 15s ease-in-out infinite;
+}
+.aurora-3 {
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, rgba(139,92,246,0.10) 0%, transparent 70%);
+  top: 40%; left: 55%;
+  animation: auroraFloat3 18s ease-in-out infinite;
+}
+
+/* ── Gradient border card — the #1 premium technique ──
+   Creates a 1px gradient border using ::before mask.
+   Usage: <div class="gcard"> or <div class="gcard gcard-blue"> */
+.gcard {
+  position: relative;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(15,23,42,0.97) 0%, rgba(8,12,24,0.99) 100%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  isolation: isolate;
+}
+.gcard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    145deg,
+    rgba(249,115,22,0.40) 0%,
+    rgba(236,72,153,0.20) 40%,
+    rgba(255,255,255,0.05) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: -1;
+}
+.gcard-blue::before {
+  background: linear-gradient(
+    145deg,
+    rgba(99,102,241,0.45) 0%,
+    rgba(168,85,247,0.25) 50%,
+    rgba(255,255,255,0.05) 100%
+  );
+}
+.gcard-green::before {
+  background: linear-gradient(
+    145deg,
+    rgba(34,197,94,0.40) 0%,
+    rgba(16,185,129,0.20) 50%,
+    rgba(255,255,255,0.05) 100%
+  );
+}
+.gcard-gold::before {
+  background: linear-gradient(
+    145deg,
+    rgba(245,158,11,0.45) 0%,
+    rgba(249,115,22,0.25) 50%,
+    rgba(255,255,255,0.05) 100%
+  );
+}
+
+/* ── Glass card — light frost surface ── */
+.glass {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.07);
+}
+
+/* ── Gradient text utilities ── */
+.text-gradient {
+  background: linear-gradient(135deg, #f97316 0%, #ec4899 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.text-gradient-gold {
+  background: linear-gradient(135deg, #f59e0b 0%, #f97316 60%, #ec4899 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.text-gradient-blue {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 60%, #ec4899 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Glow ring around elements ── */
+.ring-glow-orange {
+  box-shadow: 0 0 0 1px rgba(249,115,22,0.25), 0 0 30px rgba(249,115,22,0.15), 0 0 60px rgba(249,115,22,0.06);
+}
+.ring-glow-pink {
+  box-shadow: 0 0 0 1px rgba(236,72,153,0.25), 0 0 30px rgba(236,72,153,0.15), 0 0 60px rgba(236,72,153,0.06);
+}
+.ring-glow-purple {
+  box-shadow: 0 0 0 1px rgba(139,92,246,0.25), 0 0 30px rgba(139,92,246,0.15), 0 0 60px rgba(139,92,246,0.06);
+}
+
+/* ── Float animation for icons / logos ── */
+@keyframes iconFloat {
+  0%, 100% { transform: translateY(0); }
+  50%  { transform: translateY(-5px); }
+}
+.icon-float { animation: iconFloat 3s ease-in-out infinite; }
+
+/* ── Stagger entrance delays ── */
+.stagger-1 { animation-delay: 0.04s; animation-fill-mode: both; }
+.stagger-2 { animation-delay: 0.08s; animation-fill-mode: both; }
+.stagger-3 { animation-delay: 0.12s; animation-fill-mode: both; }
+.stagger-4 { animation-delay: 0.16s; animation-fill-mode: both; }
+.stagger-5 { animation-delay: 0.20s; animation-fill-mode: both; }
+.stagger-6 { animation-delay: 0.24s; animation-fill-mode: both; }
+
+/* ── Shimmer sweep (premium loading effect) ── */
+@keyframes sweepShimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+.shimmer-sweep {
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255,255,255,0.06) 50%,
+    transparent 60%
+  );
+  background-size: 200% 100%;
+  animation: sweepShimmer 2.5s ease-in-out infinite;
+}
+
+/* ── Active nav dot indicator ── */
+@keyframes dotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%  { transform: scale(1.5); opacity: 0.6; }
+}
+.nav-dot { animation: dotPulse 2s ease-in-out infinite; }
+
+/* ── Score number — big display ── */
+.score-display {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.03em;
+}
+
+/* ── Roast card hero gradient ── */
+.roast-hero {
+  background: linear-gradient(
+    135deg,
+    rgba(249,115,22,0.12) 0%,
+    rgba(236,72,153,0.06) 50%,
+    rgba(8,12,24,0) 100%
+  );
+}
+
+/* ── Input inner glow on focus ── */
+.input-glow:focus {
+  border-color: rgba(249,115,22,0.6) !important;
+  box-shadow: 0 0 0 3px rgba(249,115,22,0.10), inset 0 1px 0 rgba(249,115,22,0.04) !important;
+}
+
+/* ── Category pill gradient borders ── */
+.category-pill {
+  position: relative;
+  isolation: isolate;
+}
+.category-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--cat-color, rgba(249,115,22,0.4)) 0%, transparent 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}

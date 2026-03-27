@@ -322,39 +322,58 @@ function HomeInner() {
 
       {/* ── Auth Screen ───────────────────────────────────────────────────── */}
       {!user ? (
-        <main className="min-h-screen text-white flex items-center justify-center px-4" style={{ background: "var(--color-bg)" }}>
-          <div className="w-full max-w-sm space-y-6 animate-scale-in">
-            {/* Logo */}
-            <div className="text-center space-y-3">
-              <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-orange-500 to-pink-600 flex items-center justify-center shadow-2xl shadow-orange-500/30 mx-auto">
-                <IconFlame className="w-9 h-9 text-white" />
+        <main className="min-h-screen text-white flex items-center justify-center px-4 relative overflow-hidden"
+          style={{ background: "var(--color-bg)" }}>
+          {/* Aurora orbs */}
+          <div className="aurora-orb aurora-1" />
+          <div className="aurora-orb aurora-2" />
+          <div className="aurora-orb aurora-3" />
+
+          <div className="w-full max-w-sm space-y-7 animate-scale-in relative z-10">
+            {/* Logo hero */}
+            <div className="text-center space-y-4">
+              <div className="relative mx-auto w-fit">
+                {/* Glow ring */}
+                <div className="absolute inset-0 rounded-3xl blur-xl bg-gradient-to-br from-orange-500/40 to-pink-600/30 scale-110" />
+                <div className="relative w-24 h-24 rounded-3xl bg-gradient-to-br from-orange-500 to-pink-600 flex items-center justify-center shadow-2xl shadow-orange-500/40 icon-float">
+                  <IconFlame className="w-11 h-11 text-white" />
+                </div>
               </div>
               <div>
-                <h1 className="text-3xl font-black bg-gradient-to-r from-orange-400 to-pink-500 bg-clip-text text-transparent">
+                <h1 className="text-4xl font-black text-gradient leading-tight">
                   Roast My Budget
                 </h1>
-                <p className="text-[#475569] text-sm mt-1">AI-powered financial roasting. Save money. Laugh.</p>
+                <p className="text-[#64748B] text-sm mt-2 leading-relaxed">
+                  AI roasts your spending.<br/>You save money. Somehow.
+                </p>
+              </div>
+              {/* Social proof pills */}
+              <div className="flex gap-2 justify-center flex-wrap">
+                {["🔥 Free forever", "✨ AI-powered", "🔒 Private"].map(t => (
+                  <span key={t} className="text-xs px-3 py-1.5 rounded-full font-medium text-zinc-400"
+                    style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
+                    {t}
+                  </span>
+                ))}
               </div>
             </div>
 
-            {/* Auth card — fintech surface */}
-            <div className="rounded-2xl p-6 space-y-4" style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)", boxShadow: "var(--shadow-raised)" }}>
-              <h2 className="font-bold text-white text-base">
-                {authMode === "login" ? "Welcome back" : "Create your account"}
+            {/* Auth card — gradient border glass */}
+            <div className="gcard p-6 space-y-4">
+              <h2 className="font-black text-white text-lg">
+                {authMode === "login" ? "Welcome back 👋" : "Join the roast 🔥"}
               </h2>
-              <input type="email" value={email} onChange={e => setEmail(e.target.value)}
-                placeholder="Email address" required autoComplete="email" inputMode="email"
-                className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all duration-200 min-h-[48px] text-white placeholder:text-[#475569]"
-                style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-border-mid)" }}
-                onFocus={e => (e.target.style.borderColor = "var(--color-accent)")}
-                onBlur={e => (e.target.style.borderColor = "var(--color-border-mid)")} />
-              <input type="password" value={password} onChange={e => setPassword(e.target.value)}
-                placeholder="Password" required
-                autoComplete={authMode === "login" ? "current-password" : "new-password"}
-                className="w-full rounded-xl px-4 py-3 text-sm outline-none transition-all duration-200 min-h-[48px] text-white placeholder:text-[#475569]"
-                style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-border-mid)" }}
-                onFocus={e => (e.target.style.borderColor = "var(--color-accent)")}
-                onBlur={e => (e.target.style.borderColor = "var(--color-border-mid)")} />
+              <div className="space-y-3">
+                <input type="email" value={email} onChange={e => setEmail(e.target.value)}
+                  placeholder="Email address" required autoComplete="email" inputMode="email"
+                  className="input-glow w-full rounded-xl px-4 py-3.5 text-sm outline-none transition-all duration-200 min-h-[52px] text-white placeholder:text-[#334155] font-medium"
+                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }} />
+                <input type="password" value={password} onChange={e => setPassword(e.target.value)}
+                  placeholder="Password" required
+                  autoComplete={authMode === "login" ? "current-password" : "new-password"}
+                  className="input-glow w-full rounded-xl px-4 py-3.5 text-sm outline-none transition-all duration-200 min-h-[52px] text-white placeholder:text-[#334155] font-medium"
+                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }} />
+              </div>
 
               {authError && (
                 <div className="flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-red-400 text-xs"
@@ -365,16 +384,20 @@ function HomeInner() {
               )}
 
               <button type="button" onClick={handleAuth} disabled={authLoading}
-                className={`w-full bg-gradient-to-r from-orange-500 to-pink-500 text-white font-bold py-3.5 rounded-xl min-h-[52px] text-base transition-all duration-200 flex items-center justify-center gap-2 ${
-                  authLoading ? "opacity-50 cursor-not-allowed" : "hover:from-orange-600 hover:to-pink-600 hover:scale-[1.02] hover:shadow-lg hover:shadow-orange-500/30 active:scale-[0.98] cursor-pointer"
-                }`}>
+                className={`w-full text-white font-black py-4 rounded-xl min-h-[56px] text-base transition-all duration-200 flex items-center justify-center gap-2 relative overflow-hidden ${
+                  authLoading ? "opacity-50 cursor-not-allowed" : "cursor-pointer active:scale-[0.98] hover:scale-[1.02]"
+                }`}
+                style={{
+                  background: "linear-gradient(135deg, #f97316 0%, #ec4899 100%)",
+                  boxShadow: authLoading ? "none" : "0 4px 32px rgba(249,115,22,0.30), 0 1px 0 rgba(255,255,255,0.15) inset"
+                }}>
+                <div className="absolute inset-0 shimmer-sweep" />
                 {authLoading ? (
                   <><svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg> Signing in...</>
-                ) : authMode === "login" ? "Sign In" : "Create Account"}
+                ) : authMode === "login" ? "Sign In" : "Create Account — Free"}
               </button>
-              <p className="text-[#334155] text-xs text-center">Free forever · No credit card needed</p>
               <button type="button" onClick={() => setAuthMode(authMode === "login" ? "signup" : "login")}
-                className="w-full text-[#94A3B8] text-sm hover:text-white py-2 rounded-xl hover:bg-white/[0.04] transition-all duration-200 active:scale-95 cursor-pointer">
+                className="w-full text-[#64748B] text-sm hover:text-zinc-300 py-2 rounded-xl transition-all duration-200 active:scale-95 cursor-pointer">
                 {authMode === "login" ? "No account? Sign up free →" : "Already have an account? Sign in"}
               </button>
             </div>
@@ -383,26 +406,34 @@ function HomeInner() {
 
       ) : (
         /* ── Main App ───────────────────────────────────────────────────────── */
-        <main className="min-h-screen text-white pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]"
+        <main className="min-h-screen text-white pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] relative overflow-x-hidden"
           style={{ background: "var(--color-bg)" }}>
-          <div className="max-w-2xl mx-auto px-4 pt-5 pb-4 space-y-5">
+          {/* Subtle aurora in app too */}
+          <div className="aurora-orb aurora-1" style={{ opacity: 0.35 }} />
+          <div className="aurora-orb aurora-2" style={{ opacity: 0.25 }} />
+
+          <div className="max-w-2xl mx-auto px-4 pt-5 pb-4 space-y-5 relative z-10">
 
             {/* ── Header ──────────────────────────────────────────────────── */}
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-pink-600 flex items-center justify-center shadow-lg shadow-orange-500/25">
-                  <IconFlame className="w-4 h-4 text-white" />
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <div className="absolute inset-0 rounded-2xl blur-md bg-gradient-to-br from-orange-500/50 to-pink-600/30" />
+                  <div className="relative w-9 h-9 rounded-2xl bg-gradient-to-br from-orange-500 to-pink-600 flex items-center justify-center shadow-lg shadow-orange-500/30">
+                    <IconFlame className="w-5 h-5 text-white" />
+                  </div>
                 </div>
-                <h1 className="text-base font-black bg-gradient-to-r from-orange-400 to-pink-500 bg-clip-text text-transparent animate-fade-in">
-                  Roast My Budget
-                </h1>
+                <div>
+                  <h1 className="text-base font-black text-gradient leading-none">Roast My Budget</h1>
+                  <p className="text-[10px] text-zinc-600 mt-0.5 leading-none truncate max-w-[140px]">{user.email}</p>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 {installPrompt && (
                   <button
                     onClick={() => (installPrompt as unknown as { prompt: () => void }).prompt()}
-                    className="flex items-center gap-1.5 text-xs border text-orange-400 px-2.5 py-1.5 rounded-xl transition-all duration-200 cursor-pointer min-h-[36px]"
-                    style={{ background: "rgba(249,115,22,0.08)", borderColor: "rgba(249,115,22,0.25)" }}>
+                    className="flex items-center gap-1.5 text-xs text-orange-400 px-2.5 py-1.5 rounded-xl transition-all duration-200 cursor-pointer min-h-[36px]"
+                    style={{ background: "rgba(249,115,22,0.08)", border: "1px solid rgba(249,115,22,0.2)" }}>
                     <IconDownload className="w-3.5 h-3.5" />
                     Install
                   </button>
@@ -411,15 +442,14 @@ function HomeInner() {
                 <button
                   onClick={() => setShowSettings(true)}
                   aria-label="Settings"
-                  className="flex items-center justify-center w-9 h-9 rounded-xl text-[#94A3B8] transition-all duration-200 hover:text-white hover:scale-105 active:scale-95 cursor-pointer"
-                  style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)" }}>
+                  className="flex items-center justify-center w-9 h-9 rounded-xl text-zinc-500 hover:text-white transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
                   <IconGear className="w-4 h-4" />
                 </button>
                 <button onClick={handleSignOut}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-xl text-[#94A3B8] transition-all duration-200 hover:text-red-300 hover:scale-105 active:scale-95 cursor-pointer min-h-[36px]"
-                  style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)" }}>
+                  className="flex items-center justify-center w-9 h-9 rounded-xl text-zinc-500 hover:text-red-400 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
                   <IconSignOut className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Sign out</span>
                 </button>
               </div>
             </div>
@@ -433,28 +463,28 @@ function HomeInner() {
 
                 {/* Transaction list */}
                 {transactions.length > 0 && (
-                  <div className="rounded-2xl p-5 space-y-3" style={{ background: "var(--color-surface)", border: "1px solid var(--color-border)", boxShadow: "var(--shadow-card)" }}>
+                  <div className="gcard p-5 space-y-3">
                     <div className="flex justify-between items-center">
                       <h2 className="font-bold text-white text-sm tracking-tight">This Session</h2>
                       <div className="flex items-center gap-1.5">
-                        <span className="num-tick font-bold text-sm" style={{ color: "var(--color-accent)" }}>
+                        <span className="num-tick font-black text-base score-display text-gradient">
                           {formatAmount(total)}
                         </span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold" style={{ background: "rgba(239,68,68,0.1)", color: "var(--color-loss)", border: "1px solid rgba(239,68,68,0.2)" }}>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold badge-loss">
                           spent
                         </span>
                       </div>
                     </div>
                     <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
-                      {transactions.map(t => {
+                      {transactions.map((t, idx) => {
                         const catColor = CATEGORY_COLORS[t.category] ?? "#64748b";
                         return (
                           <div key={t.id}
-                            className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-150 group cursor-default"
-                            style={{ background: "var(--color-surface-2)", border: "1px solid var(--color-border)" }}>
+                            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-200 group cursor-default animate-slide-up stagger-${Math.min(idx + 1, 6)}`}
+                            style={{ background: "rgba(255,255,255,0.03)", border: `1px solid rgba(255,255,255,0.05)` }}>
                             {/* Category color dot + icon */}
-                            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-sm"
-                              style={{ background: `${catColor}18`, border: `1px solid ${catColor}30` }}>
+                            <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-base"
+                              style={{ background: `${catColor}15`, border: `1px solid ${catColor}25`, boxShadow: `0 0 12px ${catColor}10` }}>
                               {CATEGORY_ICONS[t.category] ?? "📌"}
                             </div>
                             <div className="flex-1 min-w-0">
@@ -578,10 +608,15 @@ function HomeInner() {
             )}
           </div>
 
-          {/* ── Bottom Nav — Floating Pill Style ──────────────────────────── */}
+          {/* ── Bottom Nav — Premium glass pill ───────────────────────────── */}
           <div className="fixed bottom-0 left-0 right-0 z-50">
             <div className="px-3 py-2 safe-area-pb"
-              style={{ background: "rgba(2,6,23,0.92)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", borderTop: "1px solid var(--color-border)" }}>
+              style={{
+                background: "rgba(2,6,23,0.85)",
+                backdropFilter: "blur(30px)",
+                WebkitBackdropFilter: "blur(30px)",
+                borderTop: "1px solid rgba(255,255,255,0.06)"
+              }}>
               <div className="max-w-2xl mx-auto flex gap-1">
                 {TABS.map(tab => {
                   const isActive = activeTab === tab.key;
@@ -593,20 +628,29 @@ function HomeInner() {
                       aria-label={tab.label}
                       aria-current={isActive ? "page" : undefined}
                       className={`relative flex-1 flex flex-col items-center gap-1 py-2.5 rounded-2xl min-h-[56px] transition-all duration-200 cursor-pointer active:scale-95 ${
-                        isActive ? "text-orange-400" : "text-[#475569] hover:text-[#94A3B8]"
+                        isActive ? "text-orange-400" : "text-zinc-600 hover:text-zinc-400"
                       }`}
                     >
-                      {/* Active pill background */}
+                      {/* Active pill */}
                       {isActive && (
                         <span className="absolute inset-0 rounded-2xl transition-all duration-300"
-                          style={{ background: "rgba(249,115,22,0.08)", border: "1px solid rgba(249,115,22,0.18)" }} />
+                          style={{
+                            background: "linear-gradient(145deg, rgba(249,115,22,0.10), rgba(236,72,153,0.05))",
+                            border: "1px solid rgba(249,115,22,0.20)",
+                            boxShadow: "0 0 20px rgba(249,115,22,0.06)"
+                          }} />
                       )}
-                      <span className={`relative z-10 transition-transform duration-200 ${isActive ? "scale-110" : "scale-100"}`}>
+                      <span className={`relative z-10 transition-all duration-200 ${isActive ? "scale-110" : "scale-100"}`}
+                        style={isActive ? { filter: "drop-shadow(0 0 6px rgba(249,115,22,0.5))" } : {}}>
                         <tab.Icon className="w-5 h-5" />
                       </span>
-                      <span className={`text-[10px] font-semibold tracking-wide relative z-10 transition-colors duration-200 ${isActive ? "text-orange-400" : "text-[#475569]"}`}>
+                      <span className={`text-[10px] font-semibold tracking-wide relative z-10 ${isActive ? "text-orange-400" : "text-zinc-600"}`}>
                         {tab.label}
                       </span>
+                      {/* Active dot */}
+                      {isActive && (
+                        <span className="absolute bottom-1 w-1 h-1 rounded-full bg-orange-400 nav-dot" />
+                      )}
                     </button>
                   );
                 })}

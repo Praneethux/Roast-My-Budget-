@@ -54,7 +54,7 @@ export default function TransactionForm({ onAdd }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-[#141414] border border-white/[0.06] rounded-2xl p-5 space-y-4 shadow-lg shadow-black/40">
+    <form onSubmit={handleSubmit} className="gcard p-5 space-y-4">
       <h2 className="text-base font-bold text-white">Add Transaction</h2>
 
       {/* Receipt scanner */}
@@ -80,7 +80,8 @@ export default function TransactionForm({ onAdd }: Props) {
             <select
               value={category}
               onChange={e => setCategory(e.target.value)}
-              className="w-full bg-[#1c1c1c] border border-white/[0.08] hover:border-white/[0.14] text-white rounded-xl px-3 py-2.5 text-sm outline-none min-h-[44px] appearance-none cursor-pointer transition-all duration-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+              className="input-glow w-full text-white rounded-xl px-3 py-2.5 text-sm outline-none min-h-[44px] appearance-none cursor-pointer transition-all duration-200"
+              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
             >
               {CATEGORIES.map(c => <option key={c}>{c}</option>)}
             </select>
@@ -105,9 +106,10 @@ export default function TransactionForm({ onAdd }: Props) {
               onBlur={handleAmountBlur}
               placeholder="0.00"
               tabIndex={1}
-              className={`w-full bg-[#1c1c1c] border hover:border-white/[0.14] text-white rounded-xl pl-7 pr-3 py-2.5 text-sm outline-none min-h-[44px] transition-all duration-200 focus:ring-2 ${
-                amountError ? "border-red-500 focus:border-red-500 focus:ring-red-500/20" : "border-white/[0.08] focus:border-orange-500 focus:ring-orange-500/20"
+              className={`input-glow w-full text-white rounded-xl pl-7 pr-3 py-2.5 text-sm outline-none min-h-[44px] transition-all duration-200 ${
+                amountError ? "border-red-500/60" : ""
               }`}
+            style={{ background: "rgba(255,255,255,0.04)", border: `1px solid ${amountError ? "rgba(239,68,68,0.5)" : "rgba(255,255,255,0.08)"}` }}
             />
           </div>
           {amountError && <p className="text-red-400 text-xs mt-1">{amountError}</p>}
@@ -128,7 +130,8 @@ export default function TransactionForm({ onAdd }: Props) {
           value={note}
           onChange={e => setNote(e.target.value)}
           placeholder="e.g. stress shopping at 2am..."
-          className="w-full bg-[#1c1c1c] border border-white/[0.08] hover:border-white/[0.14] text-white rounded-xl px-3 py-2.5 text-sm outline-none min-h-[44px] transition-all duration-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+          className="input-glow w-full text-white rounded-xl px-3 py-2.5 text-sm outline-none min-h-[44px] transition-all duration-200"
+          style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
         />
       </div>
 
