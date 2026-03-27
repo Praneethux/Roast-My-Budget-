@@ -12,7 +12,6 @@ import ShareCard from "@/components/ShareCard";
 import GamesHub from "@/components/GamesHub";
 import AICoach from "@/components/AICoach";
 import SpendingChart from "@/components/SpendingChart";
-import FriendChallenge from "@/components/FriendChallenge";
 import NotificationPrompt from "@/components/NotificationPrompt";
 import { CurrencyProvider, useCurrency } from "@/context/CurrencyContext";
 import type { User } from "@supabase/supabase-js";
@@ -568,7 +567,6 @@ function HomeInner() {
             {activeTab === "savings" && (
               <div className="space-y-4 animate-fade-in">
                 <SavingsChallenge userId={user.id} />
-                <FriendChallenge userId={user.id} />
               </div>
             )}
 

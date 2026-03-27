@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { nanoid } from "nanoid";
 import { createClient } from "@/lib/supabase";
+import { useCurrency } from "@/context/CurrencyContext";
 
 interface SavingsGoal {
   id: string;
@@ -48,6 +49,7 @@ function Confetti() {
 }
 
 export default function SavingsChallenge({ userId }: { userId: string }) {
+  const { formatAmount } = useCurrency();
   const [goals, setGoals] = useState<SavingsGoal[]>([]);
   const [friendChallenges, setFriendChallenges] = useState<FriendChallenge[]>([]);
   const [loading, setLoading] = useState(true);
@@ -129,7 +131,7 @@ export default function SavingsChallenge({ userId }: { userId: string }) {
     e.preventDefault();
     if (!fcGoalName || !fcTarget || !fcDeadline) return;
     setCreatingFC(true);
-    const token = nanoid(10);
+    const token = "SAVE-" + nanoid(8).toUpperCase();
     const { error } = await supabase.from("friend_savings_challenges").insert({
       share_token: token,
       creator_id: userId,
@@ -149,7 +151,7 @@ export default function SavingsChallenge({ userId }: { userId: string }) {
 
   function getShareUrl(token: string) {
     if (typeof window === "undefined") return "";
-    return `${window.location.origin}/savings-challenge/${token}`;
+    return `${window.location.origin}/challenge/${token}`;
   }
 
   async function copyShareLink(token: string) {
@@ -493,8 +495,11 @@ export default function SavingsChallenge({ userId }: { userId: string }) {
                   {/* Creator bar */}
                   <div className="space-y-1">
                     <div className="flex justify-between text-[11px]">
-                      <span className="text-zinc-500">{isCreator ? "You 👤" : "Creator"}</span>
-                      <span className="text-orange-400 font-semibold">${fc.creator_saved.toFixed(2)}</span>
+                      <span className="text-zinc-400 font-medium flex items-center gap-1">
+                        {isCreator ? "You" : "Creator"}
+                        {fc.challenger_id && creatorPct > challengerPct && <span title="Leading">👑</span>}
+                      </span>
+                      <span className="text-orange-400 font-semibold">{formatAmount(fc.creator_saved)}</span>
                     </div>
                     <div className="h-2.5 bg-white/[0.06] rounded-full overflow-hidden">
                       <div className="h-full rounded-full transition-all duration-700 bg-orange-500"
@@ -504,11 +509,12 @@ export default function SavingsChallenge({ userId }: { userId: string }) {
                   {/* Challenger bar */}
                   <div className="space-y-1">
                     <div className="flex justify-between text-[11px]">
-                      <span className="text-zinc-500">
-                        {!fc.challenger_id ? "Waiting for friend..." : (isCreator ? "Friend 👤" : "You 👤")}
+                      <span className="text-zinc-400 font-medium flex items-center gap-1">
+                        {!fc.challenger_id ? "Waiting for friend…" : (isCreator ? "Friend" : "You")}
+                        {fc.challenger_id && challengerPct > creatorPct && <span title="Leading">👑</span>}
                       </span>
                       <span className="text-pink-400 font-semibold">
-                        {fc.challenger_id ? `$${fc.challenger_saved.toFixed(2)}` : "—"}
+                        {fc.challenger_id ? formatAmount(fc.challenger_saved) : "—"}
                       </span>
                     </div>
                     <div className="h-2.5 bg-white/[0.06] rounded-full overflow-hidden">
@@ -518,14 +524,31 @@ export default function SavingsChallenge({ userId }: { userId: string }) {
                   </div>
                 </div>
 
-                {/* Pending share nudge */}
+                {/* Pending share nudge — full share sheet */}
                 {fc.status === "pending" && isCreator && (
-                  <div className="relative z-10 bg-orange-500/10 border border-orange-500/20 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
-                    <p className="text-orange-400 text-xs font-medium">Waiting for friend to join</p>
-                    <button onClick={() => copyShareLink(fc.share_token)}
-                      className="text-xs bg-orange-500 text-white px-2.5 py-1 rounded-lg font-medium cursor-pointer hover:bg-orange-600 transition-colors shrink-0">
-                      {copied ? "Copied!" : "Copy link"}
-                    </button>
+                  <div className="relative z-10 bg-orange-500/10 border border-orange-500/20 rounded-xl px-3 py-3 space-y-2">
+                    <p className="text-orange-400 text-xs font-semibold">Invite your friend to join</p>
+                    <div className="text-center">
+                      <span className="font-mono text-sm font-bold text-white tracking-widest bg-white/[0.06] px-3 py-1.5 rounded-lg inline-block">{fc.share_token}</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      <button onClick={() => copyShareLink(fc.share_token)}
+                        className="text-[11px] font-semibold py-1.5 px-2 rounded-lg bg-white/[0.06] text-zinc-300 hover:bg-white/[0.10] transition-colors">
+                        {copied ? "Copied!" : "Copy link"}
+                      </button>
+                      <button onClick={() => {
+                        const url = getShareUrl(fc.share_token);
+                        const text = encodeURIComponent(`Join my savings challenge "${fc.goal_name}"! Use code ${fc.share_token} or tap: ${url}`);
+                        window.open(`https://wa.me/?text=${text}`, "_blank");
+                      }}
+                        className="text-[11px] font-semibold py-1.5 px-2 rounded-lg bg-green-500/15 text-green-400 hover:bg-green-500/25 transition-colors">
+                        WhatsApp
+                      </button>
+                      <button onClick={() => nativeShare(fc)}
+                        className="text-[11px] font-semibold py-1.5 px-2 rounded-lg bg-orange-500 text-white hover:bg-orange-400 transition-colors">
+                        Share
+                      </button>
+                    </div>
                   </div>
                 )}
 
